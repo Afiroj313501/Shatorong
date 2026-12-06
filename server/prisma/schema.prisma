@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String   @id @default(uuid())
+  username          String   @unique
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  avatarUrl         String?  @map("avatar_url")
+  preferredLanguage String   @default("en") @map("preferred_language")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  ratings             Rating[]
+  whiteGames          Game[]           @relation("WhiteGames")
+  blackGames          Game[]           @relation("BlackGames")
+  sentFriendships     Friendship[]     @relation("SentFriendships")
+  receivedFriendships Friendship[]     @relation("ReceivedFriendships")
+  chatMessages        ChatMessage[]
+  lessonProgress      LessonProgress[]
+
+  @@map("users")
+}
+
+model Rating {
+  userId     String   @map("user_id")
+  category   String
+  rating     Float    @default(1200)
+  rd         Float    @default(350)
+  volatility Float    @default(0.06)
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@index([category, rating(sort: Desc)])
+  @@map("ratings")
+}
+
+model Game {
+  id                String    @id @default(uuid())
+  whiteId           String?   @map("white_id")
+  blackId           String?   @map("black_id")
+  timeControl       String    @map("time_control")
+  rated             Boolean   @default(false)
+  result            String?
+  terminationReason String?   @map("termination_reason")
+  pgn               String?
+  fenFinal          String?   @map("fen_final")
+  startedAt         DateTime  @default(now()) @map("started_at")
+  endedAt           DateTime? @map("ended_at")
+
+  white        User?         @relation("WhiteGames", fields: [whiteId], references: [id], onDelete: SetNull)
+  black        User?         @relation("BlackGames", fields: [blackId], references: [id], onDelete: SetNull)
+  moves        Move[]
+  chatMessages ChatMessage[]
+
+  @@index([whiteId, startedAt(sort: Desc)])
+  @@index([blackId, startedAt(sort: Desc)])
+  @@index([startedAt(sort: Desc)])
+  @@map("games")
+}
+
+model Move {
+  id               BigInt  @id @default(autoincrement())
+  gameId           String  @map("game_id")
+  ply              Int
+  san              String
+  fenAfter         String  @map("fen_after")
+  timeSpentMs      Int     @default(0) @map("time_spent_ms")
+  clockRemainingMs Int?    @map("clock_remaining_ms")
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, ply])
+  @@index([gameId])
+  @@map("moves")
+}
+
+model Friendship {
+  userId   String @map("user_id")
+  friendId String @map("friend_id")
+  status   String @default("pending")
+
+  user   User @relation("SentFriendships", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("ReceivedFriendships", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId, status])
+  @@map("friendships")
+}
+
+model ChatMessage {
+  id        BigInt   @id @default(autoincrement())
+  gameId    String   @map("game_id")
+  userId    String   @map("user_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, createdAt])
+  @@map("chat_messages")
+}
+
+model Puzzle {
+  id            String @id @default(uuid())
+  fen           String
+  solutionMoves String @map("solution_moves")
+  rating        Int    @default(1200)
+  theme         String
+
+  @@index([rating])
+  @@index([theme])
+  @@map("puzzles")
+}
+
+model LessonProgress {
+  userId     String   @map("user_id")
+  lessonSlug String   @map("lesson_slug")
+  completed  Boolean  @default(false)
+  quizScore  Int      @default(0) @map("quiz_score")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonSlug])
+  @@map("lesson_progress")
+}

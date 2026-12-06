@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import type { HealthResponse } from '@shatoronj/shared';
+import { prisma } from './db.js';
 
 export function createApp() {
   const app = express();
@@ -14,10 +15,19 @@ export function createApp() {
   );
   app.use(express.json());
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
+    let dbStatus: HealthResponse['db'] = 'unavailable';
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      dbStatus = 'connected';
+    } catch {
+      dbStatus = 'unavailable';
+    }
+
     const payload: HealthResponse = {
       status: 'ok',
       service: 'shatoronj-server',
+      db: dbStatus,
       timestamp: new Date().toISOString(),
     };
     res.json(payload);
