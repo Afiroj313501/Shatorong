@@ -1,34 +1,111 @@
 import { useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import {
+  computeCapturedPieces,
+  getGameStatus,
+  type GameEndReason,
+  type MoveRecord,
+} from '../../utils/chessHelpers';
+import { CapturedPieces } from './CapturedPieces';
+import { MoveList } from './MoveList';
+import { PromotionModal, type PromotionPiece } from './PromotionModal';
 
-interface LastMove {
+const INITIAL_FEN = new Chess().fen();
+
+interface PendingPromotion {
   from: Square;
   to: Square;
+  color: 'w' | 'b';
+}
+
+function formatEndReason(reason: GameEndReason | null, winner: 'w' | 'b' | null): string {
+  switch (reason) {
+    case 'checkmate':
+      return `${winner === 'w' ? 'White' : 'Black'} wins by checkmate`;
+    case 'stalemate':
+      return 'Draw by stalemate';
+    case 'insufficient_material':
+      return 'Draw by insufficient material';
+    case 'threefold_repetition':
+      return 'Draw by threefold repetition';
+    case 'fifty_move':
+      return 'Draw by fifty-move rule';
+    case 'draw':
+      return 'Game drawn';
+    default:
+      return '';
+  }
 }
 
 export function LocalBoard() {
   const [game, setGame] = useState(() => new Chess());
+  const [history, setHistory] = useState<MoveRecord[]>([]);
+  const [viewIndex, setViewIndex] = useState<number>(0);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
-  const [lastMove, setLastMove] = useState<LastMove | null>(null);
+  const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
 
-  const fen = game.fen();
-  const turn = game.turn();
-  const inCheck = game.inCheck();
+  const isViewingLive = viewIndex === history.length;
+  const displayedFen = viewIndex === 0 ? INITIAL_FEN : (history[viewIndex - 1]?.fen ?? game.fen());
+  const displayedMove = viewIndex > 0 ? history[viewIndex - 1] : null;
 
-  const tryMove = (from: Square, to: Square): boolean => {
-    const next = new Chess(fen);
+  const displayedChess = useMemo(() => new Chess(displayedFen), [displayedFen]);
+  const turn = game.turn();
+  const inCheck = displayedChess.inCheck();
+  const status = useMemo(() => getGameStatus(game), [game]);
+  const captured = useMemo(() => computeCapturedPieces(displayedFen), [displayedFen]);
+
+  const executeMove = (from: Square, to: Square, promotion?: PromotionPiece): boolean => {
+    if (!isViewingLive || status.over) return false;
+
+    const next = new Chess();
+    // Replay PGN or moves so threefold repetition and 50-move counters are preserved!
+    for (const m of history) {
+      next.move(m.san);
+    }
+
     try {
-      const move = next.move({ from, to, promotion: 'q' });
+      const move = next.move({ from, to, promotion });
       if (!move) return false;
+
+      const record: MoveRecord = {
+        ply: history.length + 1,
+        san: move.san,
+        fen: next.fen(),
+        from: move.from,
+        to: move.to,
+        color: move.color,
+        piece: move.piece,
+        captured: move.captured,
+      };
+
+      const nextHistory = [...history, record];
       setGame(next);
-      setLastMove({ from: move.from, to: move.to });
+      setHistory(nextHistory);
+      setViewIndex(nextHistory.length);
       setSelectedSquare(null);
+      setPendingPromotion(null);
       return true;
     } catch {
       return false;
     }
+  };
+
+  const tryMove = (from: Square, to: Square): boolean => {
+    if (!isViewingLive || status.over) return false;
+
+    const legalMoves = game.moves({ square: from, verbose: true });
+    const matching = legalMoves.filter((m) => m.to === to);
+    if (matching.length === 0) return false;
+
+    if (matching.some((m) => m.flags.includes('p'))) {
+      setPendingPromotion({ from, to, color: turn });
+      setSelectedSquare(null);
+      return true;
+    }
+
+    return executeMove(from, to);
   };
 
   const handlePieceDrop = ({
@@ -43,6 +120,7 @@ export function LocalBoard() {
   };
 
   const handleSquareClick = ({ square }: { square: string }) => {
+    if (!isViewingLive || status.over) return;
     const sq = square as Square;
 
     if (selectedSquare) {
@@ -66,17 +144,18 @@ export function LocalBoard() {
   const squareStyles = useMemo(() => {
     const styles: Record<string, React.CSSProperties> = {};
 
-    if (lastMove) {
-      styles[lastMove.from] = { backgroundColor: 'rgba(234, 179, 8, 0.35)' };
-      styles[lastMove.to] = { backgroundColor: 'rgba(234, 179, 8, 0.45)' };
+    if (displayedMove) {
+      styles[displayedMove.from] = { backgroundColor: 'rgba(234, 179, 8, 0.35)' };
+      styles[displayedMove.to] = { backgroundColor: 'rgba(234, 179, 8, 0.45)' };
     }
 
     if (inCheck) {
-      const board = game.board();
+      const board = displayedChess.board();
+      const checkedColor = displayedChess.turn();
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const piece = board[r][c];
-          if (piece && piece.type === 'k' && piece.color === turn) {
+          if (piece && piece.type === 'k' && piece.color === checkedColor) {
             const file = String.fromCharCode(97 + c);
             const rank = String(8 - r);
             styles[`${file}${rank}`] = {
@@ -88,7 +167,7 @@ export function LocalBoard() {
       }
     }
 
-    if (selectedSquare) {
+    if (isViewingLive && !status.over && selectedSquare) {
       styles[selectedSquare] = {
         ...styles[selectedSquare],
         backgroundColor: 'rgba(16, 185, 129, 0.4)',
@@ -107,22 +186,39 @@ export function LocalBoard() {
     }
 
     return styles;
-  }, [game, inCheck, lastMove, selectedSquare, turn]);
+  }, [displayedChess, displayedMove, game, inCheck, isViewingLive, selectedSquare, status.over]);
 
   const handleReset = () => {
     setGame(new Chess());
+    setHistory([]);
+    setViewIndex(0);
     setSelectedSquare(null);
-    setLastMove(null);
+    setPendingPromotion(null);
   };
+
+  const topPlayer = orientation === 'white' ? 'b' : 'w';
+  const bottomPlayer = orientation === 'white' ? 'w' : 'b';
 
   return (
     <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
-      <div className="w-full max-w-[520px]">
+      <div className="w-full max-w-[520px] space-y-2">
+        <CapturedPieces
+          label={topPlayer === 'w' ? 'White' : 'Black'}
+          capturedPieces={topPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack}
+          capturedColor={topPlayer === 'w' ? 'b' : 'w'}
+          advantage={
+            topPlayer === 'w'
+              ? Math.max(0, captured.materialDiff)
+              : Math.max(0, -captured.materialDiff)
+          }
+        />
+
         <Chessboard
           options={{
             id: 'local-board',
-            position: fen,
+            position: displayedFen,
             boardOrientation: orientation,
+            allowDragging: isViewingLive && !status.over,
             squareStyles,
             onPieceDrop: handlePieceDrop,
             onSquareClick: handleSquareClick,
@@ -134,16 +230,50 @@ export function LocalBoard() {
             },
           }}
         />
+
+        <CapturedPieces
+          label={bottomPlayer === 'w' ? 'White' : 'Black'}
+          capturedPieces={
+            bottomPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack
+          }
+          capturedColor={bottomPlayer === 'w' ? 'b' : 'w'}
+          advantage={
+            bottomPlayer === 'w'
+              ? Math.max(0, captured.materialDiff)
+              : Math.max(0, -captured.materialDiff)
+          }
+        />
       </div>
 
-      <aside className="w-full max-w-[520px] space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm md:w-72">
+      <aside className="w-full max-w-[520px] space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm md:w-80">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-emerald-950">Local Two-Player</h2>
-          <p className="text-sm text-stone-600">
-            Turn: <strong>{turn === 'w' ? 'White' : 'Black'}</strong>
-            {inCheck && <span className="ml-2 font-semibold text-red-600">(Check!)</span>}
-          </p>
+          {status.over ? (
+            <div className="rounded-md bg-emerald-50 p-2.5 text-sm font-medium text-emerald-950">
+              {status.result} — {formatEndReason(status.reason, status.winner)}
+            </div>
+          ) : (
+            <p className="text-sm text-stone-600">
+              Turn: <strong>{turn === 'w' ? 'White' : 'Black'}</strong>
+              {inCheck && <span className="ml-2 font-semibold text-red-600">(Check!)</span>}
+            </p>
+          )}
         </div>
+
+        {!isViewingLive && (
+          <div className="flex items-center justify-between rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <span>Viewing move {viewIndex}</span>
+            <button
+              type="button"
+              onClick={() => setViewIndex(history.length)}
+              className="font-semibold underline"
+            >
+              Jump to live
+            </button>
+          </div>
+        )}
+
+        <MoveList moves={history} viewIndex={viewIndex} onJump={setViewIndex} />
 
         <div className="flex flex-col gap-2">
           <button
@@ -162,6 +292,14 @@ export function LocalBoard() {
           </button>
         </div>
       </aside>
+
+      {pendingPromotion && (
+        <PromotionModal
+          color={pendingPromotion.color}
+          onSelect={(piece) => executeMove(pendingPromotion.from, pendingPromotion.to, piece)}
+          onCancel={() => setPendingPromotion(null)}
+        />
+      )}
     </div>
   );
 }
