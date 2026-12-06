@@ -1,7 +1,9 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import type { HealthResponse } from '@shatoronj/shared';
 import { prisma } from './db.js';
+import { authRouter } from './routes/auth.js';
 
 export function createApp() {
   const app = express();
@@ -14,6 +16,9 @@ export function createApp() {
     }),
   );
   app.use(express.json());
+  app.use(cookieParser());
+
+  app.use('/api/auth', authRouter);
 
   app.get('/api/health', async (_req, res) => {
     let dbStatus: HealthResponse['db'] = 'unavailable';
