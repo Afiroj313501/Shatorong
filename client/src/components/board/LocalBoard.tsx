@@ -1,12 +1,8 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import {
-  computeCapturedPieces,
-  getGameStatus,
-  type GameEndReason,
-  type MoveRecord,
-} from '../../utils/chessHelpers';
+import { computeCapturedPieces, getGameStatus, type MoveRecord } from '../../utils/chessHelpers';
 import { CapturedPieces } from './CapturedPieces';
 import { MoveList } from './MoveList';
 import { PromotionModal, type PromotionPiece } from './PromotionModal';
@@ -19,26 +15,8 @@ interface PendingPromotion {
   color: 'w' | 'b';
 }
 
-function formatEndReason(reason: GameEndReason | null, winner: 'w' | 'b' | null): string {
-  switch (reason) {
-    case 'checkmate':
-      return `${winner === 'w' ? 'White' : 'Black'} wins by checkmate`;
-    case 'stalemate':
-      return 'Draw by stalemate';
-    case 'insufficient_material':
-      return 'Draw by insufficient material';
-    case 'threefold_repetition':
-      return 'Draw by threefold repetition';
-    case 'fifty_move':
-      return 'Draw by fifty-move rule';
-    case 'draw':
-      return 'Game drawn';
-    default:
-      return '';
-  }
-}
-
 export function LocalBoard() {
+  const { t } = useTranslation();
   const [game, setGame] = useState(() => new Chess());
   const [history, setHistory] = useState<MoveRecord[]>([]);
   const [viewIndex, setViewIndex] = useState<number>(0);
@@ -60,7 +38,6 @@ export function LocalBoard() {
     if (!isViewingLive || status.over) return false;
 
     const next = new Chess();
-    // Replay PGN or moves so threefold repetition and 50-move counters are preserved!
     for (const m of history) {
       next.move(m.san);
     }
@@ -198,12 +175,13 @@ export function LocalBoard() {
 
   const topPlayer = orientation === 'white' ? 'b' : 'w';
   const bottomPlayer = orientation === 'white' ? 'w' : 'b';
+  const winnerLabel = status.winner === 'w' ? t('board.white') : t('board.black');
 
   return (
     <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
       <div className="w-full max-w-[520px] space-y-2">
         <CapturedPieces
-          label={topPlayer === 'w' ? 'White' : 'Black'}
+          label={topPlayer === 'w' ? t('board.white') : t('board.black')}
           capturedPieces={topPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack}
           capturedColor={topPlayer === 'w' ? 'b' : 'w'}
           advantage={
@@ -232,7 +210,7 @@ export function LocalBoard() {
         />
 
         <CapturedPieces
-          label={bottomPlayer === 'w' ? 'White' : 'Black'}
+          label={bottomPlayer === 'w' ? t('board.white') : t('board.black')}
           capturedPieces={
             bottomPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack
           }
@@ -247,28 +225,31 @@ export function LocalBoard() {
 
       <aside className="w-full max-w-[520px] space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm md:w-80">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-emerald-950">Local Two-Player</h2>
+          <h2 className="text-lg font-semibold text-emerald-950">{t('board.localTitle')}</h2>
           {status.over ? (
             <div className="rounded-md bg-emerald-50 p-2.5 text-sm font-medium text-emerald-950">
-              {status.result} — {formatEndReason(status.reason, status.winner)}
+              {status.result} — {t(`board.end.${status.reason ?? 'draw'}`, { winner: winnerLabel })}
             </div>
           ) : (
             <p className="text-sm text-stone-600">
-              Turn: <strong>{turn === 'w' ? 'White' : 'Black'}</strong>
-              {inCheck && <span className="ml-2 font-semibold text-red-600">(Check!)</span>}
+              {t('board.turnLabel')}{' '}
+              <strong>{turn === 'w' ? t('board.white') : t('board.black')}</strong>
+              {inCheck && (
+                <span className="ml-2 font-semibold text-red-600">{t('board.checkBadge')}</span>
+              )}
             </p>
           )}
         </div>
 
         {!isViewingLive && (
           <div className="flex items-center justify-between rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            <span>Viewing move {viewIndex}</span>
+            <span>{t('board.viewingMove', { ply: viewIndex })}</span>
             <button
               type="button"
               onClick={() => setViewIndex(history.length)}
               className="font-semibold underline"
             >
-              Jump to live
+              {t('board.jumpToLive')}
             </button>
           </div>
         )}
@@ -281,14 +262,16 @@ export function LocalBoard() {
             onClick={() => setOrientation((prev) => (prev === 'white' ? 'black' : 'white'))}
             className="rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
           >
-            Flip Board ({orientation === 'white' ? 'White bottom' : 'Black bottom'})
+            {t('board.flipBoard', {
+              bottom: orientation === 'white' ? t('board.whiteBottom') : t('board.blackBottom'),
+            })}
           </button>
           <button
             type="button"
             onClick={handleReset}
             className="rounded-md bg-emerald-800 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-900"
           >
-            New Game
+            {t('board.newGame')}
           </button>
         </div>
       </aside>

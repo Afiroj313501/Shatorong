@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { PieceSymbol } from 'chess.js';
 
 interface CapturedPiecesProps {
@@ -18,11 +19,13 @@ export function CapturedPieces({
   capturedColor,
   advantage,
 }: CapturedPiecesProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex min-h-7 items-center justify-between rounded-md bg-stone-100 px-3 py-1 text-sm">
       <span className="font-medium text-stone-700">{label}</span>
       <div className="flex items-center gap-1.5">
-        <span className="tracking-tight text-stone-800" aria-label="Captured pieces">
+        <span className="tracking-tight text-stone-800" aria-label={t('board.capturedPieces')}>
           {capturedPieces.map((p, idx) => (
             <span key={`${p}-${idx}`} className="text-base leading-none">
               {SYMBOLS[capturedColor][p]}

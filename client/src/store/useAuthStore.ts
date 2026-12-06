@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { AuthResponse, AuthUser, LanguageCode } from '@shatoronj/shared';
+import i18n from '../i18n';
 
 const GUEST_STORAGE_KEY = 'shatoronj_guest';
 
@@ -64,6 +65,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (res.ok) {
         const data = (await res.json()) as AuthResponse;
         localStorage.removeItem(GUEST_STORAGE_KEY);
+        void i18n.changeLanguage(data.user.preferredLanguage);
         set({
           user: data.user,
           accessToken: data.accessToken,
@@ -90,6 +92,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (!res.ok) throw new Error(await parseError(res));
     const data = (await res.json()) as AuthResponse;
     localStorage.removeItem(GUEST_STORAGE_KEY);
+    void i18n.changeLanguage(data.user.preferredLanguage);
     set({ user: data.user, accessToken: data.accessToken, isGuest: false });
   },
 
@@ -103,6 +106,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (!res.ok) throw new Error(await parseError(res));
     const data = (await res.json()) as AuthResponse;
     localStorage.removeItem(GUEST_STORAGE_KEY);
+    void i18n.changeLanguage(data.user.preferredLanguage);
     set({ user: data.user, accessToken: data.accessToken, isGuest: false });
   },
 

@@ -194,6 +194,25 @@ authRouter.get('/me', requireAuth, async (req: AuthenticatedRequest, res) => {
   res.json({ user: toAuthUser(user) });
 });
 
+const preferencesSchema = z.object({
+  preferredLanguage: z.enum(['en', 'bn']),
+});
+
+authRouter.patch('/preferences', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const parsed = preferencesSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid language preference' });
+    return;
+  }
+
+  const user = await prisma.user.update({
+    where: { id: req.userId },
+    data: { preferredLanguage: parsed.data.preferredLanguage },
+  });
+
+  res.json({ user: toAuthUser(user) });
+});
+
 authRouter.post('/forgot-password', async (req, res) => {
   const parsed = forgotPasswordSchema.safeParse(req.body);
   if (!parsed.success) {

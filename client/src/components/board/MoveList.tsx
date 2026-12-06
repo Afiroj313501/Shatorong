@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { MoveRecord } from '../../utils/chessHelpers';
 
 interface MoveListProps {
@@ -7,6 +8,7 @@ interface MoveListProps {
 }
 
 export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
+  const { t } = useTranslation();
   const pairs: { moveNumber: number; white?: MoveRecord; black?: MoveRecord }[] = [];
   for (let i = 0; i < moves.length; i += 2) {
     pairs.push({
@@ -23,7 +25,7 @@ export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
           type="button"
           onClick={() => onJump(0)}
           disabled={viewIndex === 0}
-          aria-label="First move"
+          aria-label={t('board.firstMove')}
           className="flex-1 rounded border border-stone-300 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
         >
           |&lt;
@@ -32,7 +34,7 @@ export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
           type="button"
           onClick={() => onJump(Math.max(0, viewIndex - 1))}
           disabled={viewIndex === 0}
-          aria-label="Previous move"
+          aria-label={t('board.previousMove')}
           className="flex-1 rounded border border-stone-300 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
         >
           &lt;
@@ -41,7 +43,7 @@ export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
           type="button"
           onClick={() => onJump(Math.min(moves.length, viewIndex + 1))}
           disabled={viewIndex >= moves.length}
-          aria-label="Next move"
+          aria-label={t('board.nextMove')}
           className="flex-1 rounded border border-stone-300 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
         >
           &gt;
@@ -50,7 +52,7 @@ export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
           type="button"
           onClick={() => onJump(moves.length)}
           disabled={viewIndex >= moves.length}
-          aria-label="Latest move"
+          aria-label={t('board.latestMove')}
           className="flex-1 rounded border border-stone-300 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
         >
           &gt;|
@@ -59,7 +61,7 @@ export function MoveList({ moves, viewIndex, onJump }: MoveListProps) {
 
       <div className="max-h-60 overflow-y-auto rounded-md border border-stone-200 bg-stone-50 p-2 text-sm">
         {pairs.length === 0 ? (
-          <p className="py-4 text-center text-xs text-stone-500">No moves yet</p>
+          <p className="py-4 text-center text-xs text-stone-500">{t('board.noMovesYet')}</p>
         ) : (
           <div className="space-y-1">
             {pairs.map((pair) => (

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 
@@ -8,19 +9,16 @@ interface PromotionModalProps {
   onCancel: () => void;
 }
 
-const PROMOTION_OPTIONS: {
-  piece: PromotionPiece;
-  label: string;
-  wSymbol: string;
-  bSymbol: string;
-}[] = [
-  { piece: 'q', label: 'Queen', wSymbol: '♕', bSymbol: '♛' },
-  { piece: 'r', label: 'Rook', wSymbol: '♖', bSymbol: '♜' },
-  { piece: 'b', label: 'Bishop', wSymbol: '♗', bSymbol: '♝' },
-  { piece: 'n', label: 'Knight', wSymbol: '♘', bSymbol: '♞' },
+const PROMOTION_OPTIONS: { piece: PromotionPiece; wSymbol: string; bSymbol: string }[] = [
+  { piece: 'q', wSymbol: '♕', bSymbol: '♛' },
+  { piece: 'r', wSymbol: '♖', bSymbol: '♜' },
+  { piece: 'b', wSymbol: '♗', bSymbol: '♝' },
+  { piece: 'n', wSymbol: '♘', bSymbol: '♞' },
 ];
 
 export function PromotionModal({ color, onSelect, onCancel }: PromotionModalProps) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
@@ -33,11 +31,13 @@ export function PromotionModal({ color, onSelect, onCancel }: PromotionModalProp
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Choose promotion piece"
+      aria-label={t('board.choosePromotionPiece')}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
     >
       <div className="w-full max-w-xs rounded-xl bg-white p-5 shadow-xl">
-        <h3 className="mb-4 text-center text-base font-semibold text-emerald-950">Promote Pawn</h3>
+        <h3 className="mb-4 text-center text-base font-semibold text-emerald-950">
+          {t('board.promotePawn')}
+        </h3>
         <div className="grid grid-cols-2 gap-3">
           {PROMOTION_OPTIONS.map((opt) => (
             <button
@@ -49,7 +49,9 @@ export function PromotionModal({ color, onSelect, onCancel }: PromotionModalProp
               <span className="text-3xl leading-none">
                 {color === 'w' ? opt.wSymbol : opt.bSymbol}
               </span>
-              <span className="mt-1 text-xs font-medium text-stone-700">{opt.label}</span>
+              <span className="mt-1 text-xs font-medium text-stone-700">
+                {t(`pieces.${opt.piece}`)}
+              </span>
             </button>
           ))}
         </div>
@@ -58,7 +60,7 @@ export function PromotionModal({ color, onSelect, onCancel }: PromotionModalProp
           onClick={onCancel}
           className="mt-4 w-full rounded-md border border-stone-300 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </div>

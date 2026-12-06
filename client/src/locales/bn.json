@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "name": "শতরঞ্জ",
+    "tagline": "শিখুন, খেলুন, জিতুন",
+    "footer": "বিনামূল্যে ও উন্মুক্ত দ্বিভাষিক দাবা প্ল্যাটফর্ম।"
+  },
+  "common": {
+    "loadingSession": "সেশন লোড হচ্ছে...",
+    "language": "ভাষা",
+    "english": "English",
+    "bangla": "বাংলা",
+    "cancel": "বাতিল"
+  },
+  "nav": {
+    "home": "হোম",
+    "playLocal": "লোকাল খেলুন",
+    "login": "লগ ইন",
+    "register": "নিবন্ধন",
+    "logout": "লগ আউট",
+    "guestBadge": "অতিথি (ক্যাজুয়াল)",
+    "exitGuest": "অতিথি মোড ছাড়ুন"
+  },
+  "home": {
+    "playLocalCta": "একই ডিভাইসে দুইজন খেলুন",
+    "signedInAs": "{{username}} ({{email}}) হিসেবে লগ ইন করা আছে।",
+    "viewAccount": "অ্যাকাউন্ট দেখুন",
+    "guestNotice": "আপনি অতিথি মোডে খেলছেন (শুধুমাত্র ক্যাজুয়াল খেলা)। রেটিং ও অগ্রগতি সংরক্ষণ করতে অ্যাকাউন্ট তৈরি করুন।",
+    "createAccount": "অ্যাকাউন্ট তৈরি করুন",
+    "continueAsGuest": "অতিথি হিসেবে চালিয়ে যান"
+  },
+  "auth": {
+    "loginTitle": "লগ ইন",
+    "registerTitle": "নতুন অ্যাকাউন্ট তৈরি করুন",
+    "resetTitle": "পাসওয়ার্ড রিসেট",
+    "chooseNewPassword": "নতুন পাসওয়ার্ড দিন",
+    "accountTitle": "অ্যাকাউন্ট",
+    "identifierLabel": "ইমেইল অথবা ইউজারনেম",
+    "usernameLabel": "ইউজারনেম",
+    "emailLabel": "ইমেইল",
+    "emailAddressLabel": "ইমেইল ঠিকানা",
+    "passwordLabel": "পাসওয়ার্ড",
+    "passwordMinLabel": "পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)",
+    "newPasswordMinLabel": "নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)",
+    "preferredLanguageLabel": "পছন্দের ভাষা",
+    "loggingIn": "লগ ইন হচ্ছে...",
+    "creatingAccount": "অ্যাকাউন্ট তৈরি হচ্ছে...",
+    "sending": "পাঠানো হচ্ছে...",
+    "updating": "আপডেট হচ্ছে...",
+    "sendResetLink": "রিসেট লিংক পাঠান",
+    "updatePassword": "পাসওয়ার্ড আপডেট করুন",
+    "forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
+    "createAccount": "অ্যাকাউন্ট তৈরি করুন",
+    "alreadyHaveAccount": "ইতিমধ্যে অ্যাকাউন্ট আছে?",
+    "continueAsGuestCasual": "অতিথি হিসেবে খেলুন (ক্যাজুয়াল)",
+    "resetSent": "{{email}} ঠিকানায় কোনো অ্যাকাউন্ট থাকলে একটি রিসেট লিংক তৈরি হয়েছে (ডেভেলপমেন্টে সার্ভার কনসোল দেখুন)।",
+    "backToLogin": "লগ ইন-এ ফিরে যান",
+    "missingResetToken": "পাসওয়ার্ড রিসেট টোকেন পাওয়া যায়নি।",
+    "requestNewLink": "নতুন লিংক অনুরোধ করুন",
+    "loadingProfile": "প্রোফাইল লোড হচ্ছে...",
+    "failedLoadAccount": "অ্যাকাউন্ট লোড করা যায়নি ({{status}})",
+    "loginFailed": "লগ ইন ব্যর্থ হয়েছে",
+    "registrationFailed": "নিবন্ধন ব্যর্থ হয়েছে",
+    "requestFailed": "অনুরোধ ব্যর্থ হয়েছে",
+    "resetFailed": "পাসওয়ার্ড রিসেট ব্যর্থ হয়েছে"
+  },
+  "pieces": {
+    "k": "রাজা",
+    "q": "মন্ত্রী (রানি)",
+    "r": "নৌকা",
+    "b": "গজ (বিশপ)",
+    "n": "ঘোড়া",
+    "p": "বোড়ে"
+  },
+  "board": {
+    "localTitle": "একই ডিভাইসে দুইজন",
+    "white": "সাদা",
+    "black": "কালো",
+    "turnLabel": "চাল:",
+    "checkBadge": "(কিস্তি!)",
+    "viewingMove": "চাল {{ply}} দেখা হচ্ছে",
+    "jumpToLive": "বর্তমান অবস্থায় ফিরুন",
+    "flipBoard": "বোর্ড ঘোরান (নিচে {{bottom}})",
+    "whiteBottom": "সাদা",
+    "blackBottom": "কালো",
+    "newGame": "নতুন খেলা",
+    "noMovesYet": "এখনো কোনো চাল হয়নি",
+    "firstMove": "প্রথম চাল",
+    "previousMove": "আগের চাল",
+    "nextMove": "পরের চাল",
+    "latestMove": "সর্বশেষ চাল",
+    "capturedPieces": "দখলকৃত গুটি",
+    "promotePawn": "বোড়ে উন্নীতকরণ (প্রোমোশন)",
+    "choosePromotionPiece": "উন্নীত করার গুটি বেছে নিন",
+    "end": {
+      "checkmate": "কিস্তিমাতে {{winner}} জয়ী",
+      "stalemate": "স্টেলমেট (অচলাবস্থা) — ড্র",
+      "insufficient_material": "অপর্যাপ্ত গুটি — ড্র",
+      "threefold_repetition": "একই অবস্থান তিনবার — ড্র",
+      "fifty_move": "পঞ্চাশ চালের নিয়মে ড্র",
+      "draw": "খেলা ড্র হয়েছে"
+    }
+  }
+}

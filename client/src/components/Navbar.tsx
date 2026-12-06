@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function Navbar() {
+  const { t } = useTranslation();
   const { user, isGuest, logout, clearSession } = useAuthStore();
   const navigate = useNavigate();
 
@@ -12,18 +15,20 @@ export function Navbar() {
 
   return (
     <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="text-lg font-bold text-emerald-900">
-          Shatoronj (শতরঞ্জ)
+          {t('brand.name')}
         </Link>
 
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex flex-wrap items-center gap-3 text-sm">
           <Link to="/" className="text-stone-700 hover:text-emerald-800">
-            Home
+            {t('nav.home')}
           </Link>
           <Link to="/play/local" className="text-stone-700 hover:text-emerald-800">
-            Play Local
+            {t('nav.playLocal')}
           </Link>
+
+          <LanguageSwitcher />
 
           {user ? (
             <>
@@ -35,16 +40,16 @@ export function Navbar() {
                 onClick={handleLogout}
                 className="rounded-md border border-stone-300 px-3 py-1 text-stone-700 hover:bg-stone-100"
               >
-                Log out
+                {t('nav.logout')}
               </button>
             </>
           ) : isGuest ? (
             <>
               <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
-                Guest (Casual)
+                {t('nav.guestBadge')}
               </span>
               <Link to="/login" className="font-medium text-emerald-800 hover:underline">
-                Log in
+                {t('nav.login')}
               </Link>
               <button
                 type="button"
@@ -54,19 +59,19 @@ export function Navbar() {
                 }}
                 className="text-stone-500 hover:text-stone-800"
               >
-                Exit guest
+                {t('nav.exitGuest')}
               </button>
             </>
           ) : (
             <>
               <Link to="/login" className="text-stone-700 hover:text-emerald-800">
-                Log in
+                {t('nav.login')}
               </Link>
               <Link
                 to="/register"
                 className="rounded-md bg-emerald-800 px-3 py-1.5 font-medium text-white hover:bg-emerald-900"
               >
-                Register
+                {t('nav.register')}
               </Link>
             </>
           )}

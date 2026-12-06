@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "name": "Shatoronj",
+    "tagline": "Learn. Play. Win.",
+    "footer": "Free & open-source bilingual chess platform."
+  },
+  "common": {
+    "loadingSession": "Loading session...",
+    "language": "Language",
+    "english": "English",
+    "bangla": "বাংলা",
+    "cancel": "Cancel"
+  },
+  "nav": {
+    "home": "Home",
+    "playLocal": "Play Local",
+    "login": "Log in",
+    "register": "Register",
+    "logout": "Log out",
+    "guestBadge": "Guest (Casual)",
+    "exitGuest": "Exit guest"
+  },
+  "home": {
+    "playLocalCta": "Play Local Two-Player",
+    "signedInAs": "Signed in as {{username}} ({{email}}).",
+    "viewAccount": "View Account",
+    "guestNotice": "Playing in Guest mode (casual play only). Create an account to save ratings and progress.",
+    "createAccount": "Create Account",
+    "continueAsGuest": "Continue as Guest"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Create an Account",
+    "resetTitle": "Reset Password",
+    "chooseNewPassword": "Choose New Password",
+    "accountTitle": "Account",
+    "identifierLabel": "Email or Username",
+    "usernameLabel": "Username",
+    "emailLabel": "Email",
+    "emailAddressLabel": "Email address",
+    "passwordLabel": "Password",
+    "passwordMinLabel": "Password (min 8 characters)",
+    "newPasswordMinLabel": "New Password (min 8 characters)",
+    "preferredLanguageLabel": "Preferred Language",
+    "loggingIn": "Logging in...",
+    "creatingAccount": "Creating account...",
+    "sending": "Sending...",
+    "updating": "Updating...",
+    "sendResetLink": "Send Reset Link",
+    "updatePassword": "Update Password",
+    "forgotPassword": "Forgot password?",
+    "createAccount": "Create account",
+    "alreadyHaveAccount": "Already have an account?",
+    "continueAsGuestCasual": "Continue as Guest (Casual Only)",
+    "resetSent": "If an account exists for {{email}}, a reset link has been generated (check the server console in development).",
+    "backToLogin": "Back to Log in",
+    "missingResetToken": "Missing password reset token.",
+    "requestNewLink": "Request a new link",
+    "loadingProfile": "Loading profile...",
+    "failedLoadAccount": "Failed to load account ({{status}})",
+    "loginFailed": "Login failed",
+    "registrationFailed": "Registration failed",
+    "requestFailed": "Request failed",
+    "resetFailed": "Reset failed"
+  },
+  "pieces": {
+    "k": "King",
+    "q": "Queen",
+    "r": "Rook",
+    "b": "Bishop",
+    "n": "Knight",
+    "p": "Pawn"
+  },
+  "board": {
+    "localTitle": "Local Two-Player",
+    "white": "White",
+    "black": "Black",
+    "turnLabel": "Turn:",
+    "checkBadge": "(Check!)",
+    "viewingMove": "Viewing move {{ply}}",
+    "jumpToLive": "Jump to live",
+    "flipBoard": "Flip Board ({{bottom}} bottom)",
+    "whiteBottom": "White",
+    "blackBottom": "Black",
+    "newGame": "New Game",
+    "noMovesYet": "No moves yet",
+    "firstMove": "First move",
+    "previousMove": "Previous move",
+    "nextMove": "Next move",
+    "latestMove": "Latest move",
+    "capturedPieces": "Captured pieces",
+    "promotePawn": "Promote Pawn",
+    "choosePromotionPiece": "Choose promotion piece",
+    "end": {
+      "checkmate": "{{winner}} wins by checkmate",
+      "stalemate": "Draw by stalemate",
+      "insufficient_material": "Draw by insufficient material",
+      "threefold_repetition": "Draw by threefold repetition",
+      "fifty_move": "Draw by fifty-move rule",
+      "draw": "Game drawn"
+    }
+  }
+}
