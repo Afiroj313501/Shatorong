@@ -6,6 +6,7 @@ import { AccountPage } from './pages/AccountPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { PlayLocalPage } from './pages/PlayLocalPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { useAuthStore } from './store/useAuthStore';
@@ -24,6 +25,7 @@ export default function App() {
         <main className="mx-auto max-w-5xl px-4 py-8">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/play/local" element={<PlayLocalPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />

@@ -11,6 +11,15 @@ export function HomePage() {
         <p className="text-stone-600">Learn. Play. Win.</p>
       </div>
 
+      <div>
+        <Link
+          to="/play/local"
+          className="inline-block rounded-md bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-900"
+        >
+          Play Local Two-Player
+        </Link>
+      </div>
+
       {user ? (
         <div className="space-y-3 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-950">
           <p>

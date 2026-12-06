@@ -21,6 +21,9 @@ export function Navbar() {
           <Link to="/" className="text-stone-700 hover:text-emerald-800">
             Home
           </Link>
+          <Link to="/play/local" className="text-stone-700 hover:text-emerald-800">
+            Play Local
+          </Link>
 
           {user ? (
             <>
