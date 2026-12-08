@@ -1,0 +1,26 @@
+{
+  "name": "Shatoronj — Learn. Play. Win.",
+  "short_name": "Shatoronj",
+  "description": "Free, open-source online chess platform with bilingual English & Bangla lessons.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#134e4a",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

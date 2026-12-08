@@ -4,6 +4,23 @@
     "tagline": "Learn. Play. Win.",
     "footer": "Free & open-source bilingual chess platform."
   },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
+  "seo": {
+    "description": "Shatoronj — Free, open-source online chess web app with bilingual English and Bangla lessons.",
+    "pages": {
+      "home": "Home",
+      "playLocal": "Play Local",
+      "login": "Log in",
+      "register": "Register",
+      "account": "Account",
+      "resetPassword": "Reset Password"
+    }
+  },
   "common": {
     "loadingSession": "Loading session...",
     "language": "Language",

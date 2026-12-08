@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#134E4A" />
+  <rect x="6" y="6" width="116" height="116" rx="22" stroke="#D4A039" stroke-opacity="0.45" stroke-width="2" />
+  <!-- Subtle Bengali alpana diamond-petal accent -->
+  <path
+    d="M64 16L74 26L64 36L54 26L64 16Z"
+    fill="#D4A039"
+  />
+  <circle cx="42" cy="26" r="3" fill="#D4A039" fill-opacity="0.85" />
+  <circle cx="86" cy="26" r="3" fill="#D4A039" fill-opacity="0.85" />
+  <!-- Stylized Rook silhouette -->
+  <path
+    d="M38 42H48V50H58V42H70V50H80V42H90V58L82 66V92L90 100V108H38V100L46 92V66L38 58V42Z"
+    fill="#FAF7F0"
+  />
+  <!-- Inner Bengali geometric arch -->
+  <path
+    d="M64 68C58.5 73 56 78.5 56 85H72C72 78.5 69.5 73 64 68Z"
+    fill="#134E4A"
+  />
+  <rect x="34" y="106" width="60" height="6" rx="3" fill="#D4A039" />
+</svg>

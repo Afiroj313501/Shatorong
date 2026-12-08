@@ -1,5 +1,29 @@
 @import 'tailwindcss';
 
+:root {
+  --bg-page: #faf7f0;
+  --bg-surface: #ffffff;
+  --bg-muted: #f2ece0;
+  --text-primary: #1a2421;
+  --text-secondary: #52605b;
+  --brand-primary: #134e4a;
+  --brand-primary-hover: #0f3f3c;
+  --brand-accent: #c9932f;
+  --border-subtle: #e4dccb;
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #0f1715;
+  --bg-surface: #172320;
+  --bg-muted: #1e2e2a;
+  --text-primary: #f5f1e6;
+  --text-secondary: #b5c2bd;
+  --brand-primary: #1f7a6f;
+  --brand-primary-hover: #289487;
+  --brand-accent: #e0ac45;
+  --border-subtle: #2b3f39;
+}
+
 @layer base {
   body {
     font-family:
@@ -8,5 +32,16 @@
       system-ui,
       -apple-system,
       sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
   }
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
