@@ -19,7 +19,7 @@ export function AccountPage() {
   }, [t]);
 
   return (
-    <section className="mx-auto max-w-lg rounded-xl border border-stone-200 bg-white p-8 shadow-sm">
+    <section className="surface-card mx-auto max-w-lg rounded-xl border p-8">
       <h1 className="mb-4 text-2xl font-bold text-emerald-950">{t('auth.accountTitle')}</h1>
       {error && <p className="text-sm text-red-700">{error}</p>}
       {profile ? (

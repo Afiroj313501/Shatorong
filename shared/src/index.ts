@@ -1,3 +1,5 @@
+export * from './chessReasons.js';
+
 export const APP_SLUG = 'shatoronj' as const;
 
 export type LanguageCode = 'en' | 'bn';

@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import { getIllegalMoveTranslationKey, type IllegalMoveReasonCode } from '@shatoronj/shared';
 import { computeCapturedPieces, getGameStatus, type MoveRecord } from '../../utils/chessHelpers';
+import { explainIllegalMove } from '../../utils/illegalMoveExplainer';
 import { CapturedPieces } from './CapturedPieces';
 import { MoveList } from './MoveList';
 import { PromotionModal, type PromotionPiece } from './PromotionModal';
@@ -22,6 +24,7 @@ export function LocalBoard() {
   const [viewIndex, setViewIndex] = useState<number>(0);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
+  const [illegalReason, setIllegalReason] = useState<IllegalMoveReasonCode | null>(null);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
 
   const isViewingLive = viewIndex === history.length;
@@ -63,6 +66,7 @@ export function LocalBoard() {
       setViewIndex(nextHistory.length);
       setSelectedSquare(null);
       setPendingPromotion(null);
+      setIllegalReason(null);
       return true;
     } catch {
       return false;
@@ -74,11 +78,16 @@ export function LocalBoard() {
 
     const legalMoves = game.moves({ square: from, verbose: true });
     const matching = legalMoves.filter((m) => m.to === to);
-    if (matching.length === 0) return false;
+    if (matching.length === 0) {
+      const reason = explainIllegalMove(game.fen(), from, to);
+      setIllegalReason(reason);
+      return false;
+    }
 
     if (matching.some((m) => m.flags.includes('p'))) {
       setPendingPromotion({ from, to, color: turn });
       setSelectedSquare(null);
+      setIllegalReason(null);
       return true;
     }
 
@@ -171,6 +180,7 @@ export function LocalBoard() {
     setViewIndex(0);
     setSelectedSquare(null);
     setPendingPromotion(null);
+    setIllegalReason(null);
   };
 
   const topPlayer = orientation === 'white' ? 'b' : 'w';
@@ -223,23 +233,43 @@ export function LocalBoard() {
         />
       </div>
 
-      <aside className="w-full max-w-[520px] space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm md:w-80">
+      <aside className="surface-card w-full max-w-[520px] space-y-4 rounded-xl border p-5 md:w-80">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-emerald-950">{t('board.localTitle')}</h2>
+          <h2 className="text-lg font-semibold">{t('board.localTitle')}</h2>
           {status.over ? (
             <div className="rounded-md bg-emerald-50 p-2.5 text-sm font-medium text-emerald-950">
               {status.result} — {t(`board.end.${status.reason ?? 'draw'}`, { winner: winnerLabel })}
             </div>
           ) : (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
               {t('board.turnLabel')}{' '}
-              <strong>{turn === 'w' ? t('board.white') : t('board.black')}</strong>
+              <strong style={{ color: 'var(--text-primary)' }}>
+                {turn === 'w' ? t('board.white') : t('board.black')}
+              </strong>
               {inCheck && (
                 <span className="ml-2 font-semibold text-red-600">{t('board.checkBadge')}</span>
               )}
             </p>
           )}
         </div>
+
+        {illegalReason && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-start justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+          >
+            <span>{t(getIllegalMoveTranslationKey(illegalReason))}</span>
+            <button
+              type="button"
+              onClick={() => setIllegalReason(null)}
+              aria-label={t('common.cancel')}
+              className="font-bold text-red-700 hover:text-red-900"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         {!isViewingLive && (
           <div className="flex items-center justify-between rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">

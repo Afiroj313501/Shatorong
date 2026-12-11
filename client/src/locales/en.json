@@ -116,5 +116,28 @@
       "fifty_move": "Draw by fifty-move rule",
       "draw": "Game drawn"
     }
+  },
+  "illegalMove": {
+    "noPiece": "There is no piece on that square.",
+    "notYourTurn": "It is not that side's turn to move.",
+    "cannotCaptureOwnPiece": "You cannot capture your own piece.",
+    "kingInCheck": "Your king is in check — you must get out of check.",
+    "leavesKingInCheck": "That move would leave your king in check.",
+    "kingInvalidMove": "The king moves only one square in any direction (or castles).",
+    "castleInCheck": "You cannot castle while your king is in check.",
+    "castleThroughCheck": "You cannot castle through an attacked square.",
+    "castleIntoCheck": "You cannot castle into check.",
+    "castlePathBlocked": "You cannot castle while pieces are between the king and rook.",
+    "castleRightsLost": "You cannot castle after the king or that rook has moved.",
+    "queenInvalidMove": "The queen moves only in straight lines or diagonally.",
+    "rookInvalidMove": "The rook moves only horizontally or vertically.",
+    "bishopInvalidMove": "The bishop moves only diagonally.",
+    "knightInvalidMove": "The knight moves in an L-shape (two squares one way, one square perpendicular).",
+    "pawnInvalidMove": "A pawn moves forward one square (or two from its start) and captures diagonally forward.",
+    "pawnBlocked": "The pawn's path forward is blocked.",
+    "pawnCaptureEmpty": "A pawn can only move diagonally when capturing an enemy piece.",
+    "pathBlocked": "That piece cannot jump over other pieces in its path.",
+    "gameOver": "The game is already over.",
+    "unknown": "That move is not legal in this position."
   }
 }

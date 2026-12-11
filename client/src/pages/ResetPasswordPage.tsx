@@ -36,7 +36,7 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <section className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-8 shadow-sm">
+      <section className="surface-card mx-auto max-w-md rounded-xl border p-8">
         <p className="text-sm text-red-700">{t('auth.missingResetToken')}</p>
         <Link
           to="/forgot-password"
@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-8 shadow-sm">
+    <section className="surface-card mx-auto max-w-md rounded-xl border p-8">
       <h1 className="mb-6 text-2xl font-bold text-emerald-950">{t('auth.chooseNewPassword')}</h1>
 
       {error && (

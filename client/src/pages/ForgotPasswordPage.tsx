@@ -32,7 +32,7 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <section className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-8 shadow-sm">
+    <section className="surface-card mx-auto max-w-md rounded-xl border p-8">
       <h1 className="mb-4 text-2xl font-bold text-emerald-950">{t('auth.resetTitle')}</h1>
 
       {sent ? (
