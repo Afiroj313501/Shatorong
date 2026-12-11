@@ -7,6 +7,7 @@ import { computeCapturedPieces, getGameStatus, type MoveRecord } from '../../uti
 import { explainIllegalMove } from '../../utils/illegalMoveExplainer';
 import { CapturedPieces } from './CapturedPieces';
 import { MoveList } from './MoveList';
+import { pieces3d } from './pieces3d';
 import { PromotionModal, type PromotionPiece } from './PromotionModal';
 
 const INITIAL_FEN = new Chess().fen();
@@ -201,23 +202,35 @@ export function LocalBoard() {
           }
         />
 
-        <Chessboard
-          options={{
-            id: 'local-board',
-            position: displayedFen,
-            boardOrientation: orientation,
-            allowDragging: isViewingLive && !status.over,
-            squareStyles,
-            onPieceDrop: handlePieceDrop,
-            onSquareClick: handleSquareClick,
-            darkSquareStyle: { backgroundColor: '#4f7a65' },
-            lightSquareStyle: { backgroundColor: '#efe7d6' },
-            boardStyle: {
-              borderRadius: '8px',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
-            },
-          }}
-        />
+        <div className="board-3d-frame">
+          <div className="board-3d-inner">
+            <Chessboard
+              options={{
+                id: 'local-board',
+                position: displayedFen,
+                pieces: pieces3d,
+                boardOrientation: orientation,
+                allowDragging: isViewingLive && !status.over,
+                squareStyles,
+                onPieceDrop: handlePieceDrop,
+                onSquareClick: handleSquareClick,
+                darkSquareStyle: {
+                  backgroundColor: '#4a7761',
+                  boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.18)',
+                },
+                lightSquareStyle: {
+                  backgroundColor: '#f1e8d6',
+                  boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -1px 0 rgba(0,0,0,0.08)',
+                },
+                boardStyle: {
+                  borderRadius: '4px',
+                },
+              }}
+            />
+          </div>
+        </div>
 
         <CapturedPieces
           label={bottomPlayer === 'w' ? t('board.white') : t('board.black')}

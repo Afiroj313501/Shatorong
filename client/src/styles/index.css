@@ -60,3 +60,27 @@
     0 12px 26px -4px rgba(0, 0, 0, 0.55),
     0 4px 10px -2px rgba(0, 0, 0, 0.4);
 }
+
+.board-3d-frame {
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #2d5a4c 0%, #16382f 100%);
+  border: 1px solid rgba(212, 160, 57, 0.45);
+  border-bottom: 6px solid #0d241e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 18px 36px -8px rgba(0, 0, 0, 0.35),
+    0 6px 14px -4px rgba(0, 0, 0, 0.2);
+}
+
+.board-3d-inner {
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.board-3d-inner svg {
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.32));
+}
