@@ -15,6 +15,7 @@
     "pages": {
       "home": "Home",
       "playLocal": "Play Local",
+      "playComputer": "Play vs Computer",
       "login": "Log in",
       "register": "Register",
       "account": "Account",
@@ -31,6 +32,7 @@
   "nav": {
     "home": "Home",
     "playLocal": "Play Local",
+    "playComputer": "Vs Computer",
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
@@ -39,6 +41,7 @@
   },
   "home": {
     "playLocalCta": "Play Local Two-Player",
+    "playComputerCta": "Play vs Computer",
     "signedInAs": "Signed in as {{username}} ({{email}}).",
     "viewAccount": "View Account",
     "guestNotice": "Playing in Guest mode (casual play only). Create an account to save ratings and progress.",
@@ -139,5 +142,20 @@
     "pathBlocked": "That piece cannot jump over other pieces in its path.",
     "gameOver": "The game is already over.",
     "unknown": "That move is not legal in this position."
+  },
+  "computer": {
+    "title": "Play vs Computer",
+    "thinking": "Computer is thinking...",
+    "difficultyLabel": "Difficulty: Level {{level}} / 8",
+    "playAsLabel": "Play as",
+    "startNewGame": "Start New Game",
+    "youLabel": "You ({{color}})",
+    "engineLabel": "Stockfish (Lvl {{level}})",
+    "engineError": "Computer engine could not calculate a move.",
+    "color": {
+      "w": "White",
+      "random": "Random",
+      "b": "Black"
+    }
   }
 }

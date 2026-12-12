@@ -1,0 +1,99 @@
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { io as createClient, type Socket } from 'socket.io-client';
+import type { GameErrorPayload, OnlineGameState } from '@shatoronj/shared';
+import { createApp } from '../src/app.js';
+import { initSocketServer } from '../src/socket/index.js';
+
+function waitForEvent<T>(socket: Socket, event: string): Promise<T> {
+  return new Promise((resolve) => {
+    socket.once(event, (payload: T) => resolve(payload));
+  });
+}
+
+describe('Socket.IO authoritative game server', () => {
+  let httpServer: http.Server;
+  let baseUrl: string;
+  let whiteSocket: Socket;
+  let blackSocket: Socket;
+
+  beforeAll(async () => {
+    const app = createApp();
+    httpServer = http.createServer(app);
+    initSocketServer(httpServer);
+
+    await new Promise<void>((resolve) => {
+      httpServer.listen(0, '127.0.0.1', () => resolve());
+    });
+    const addr = httpServer.address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    whiteSocket = createClient(baseUrl, {
+      auth: { guestId: 'white-test-1', guestName: 'WhitePlayer' },
+    });
+    blackSocket = createClient(baseUrl, {
+      auth: { guestId: 'black-test-2', guestName: 'BlackPlayer' },
+    });
+
+    await Promise.all([
+      waitForEvent<void>(whiteSocket, 'connect'),
+      waitForEvent<void>(blackSocket, 'connect'),
+    ]);
+  });
+
+  afterAll(async () => {
+    whiteSocket?.disconnect();
+    blackSocket?.disconnect();
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+  });
+
+  it('creates a room, joins opponent, rejects illegal/out-of-turn moves, and detects checkmate', async () => {
+    const createdPromise = waitForEvent<OnlineGameState>(whiteSocket, 'game:created');
+    whiteSocket.emit('game:create');
+    const created = await createdPromise;
+
+    expect(created.status).toBe('waiting');
+    expect(created.whiteName).toBe('WhitePlayer');
+
+    const activePromise = waitForEvent<OnlineGameState>(whiteSocket, 'game:state');
+    blackSocket.emit('game:join', { gameId: created.gameId });
+    const active = await activePromise;
+
+    expect(active.status).toBe('active');
+    expect(active.blackName).toBe('BlackPlayer');
+
+    // Out-of-turn move by Black must be rejected
+    const outOfTurnPromise = waitForEvent<GameErrorPayload>(blackSocket, 'game:error');
+    blackSocket.emit('game:move', { gameId: created.gameId, from: 'e7', to: 'e5' });
+    const outOfTurnErr = await outOfTurnPromise;
+    expect(outOfTurnErr.code).toBe('NOT_YOUR_TURN');
+
+    // Illegal move by White must be rejected
+    const illegalPromise = waitForEvent<GameErrorPayload>(whiteSocket, 'game:error');
+    whiteSocket.emit('game:move', { gameId: created.gameId, from: 'e2', to: 'e5' });
+    const illegalErr = await illegalPromise;
+    expect(illegalErr.code).toBe('ILLEGAL_MOVE');
+
+    // Play Fool's Mate: 1. f3 e5 2. g4 Qh4#
+    const move1 = waitForEvent<OnlineGameState>(blackSocket, 'game:state');
+    whiteSocket.emit('game:move', { gameId: created.gameId, from: 'f2', to: 'f3' });
+    expect((await move1).moves.at(-1)?.san).toBe('f3');
+
+    const move2 = waitForEvent<OnlineGameState>(whiteSocket, 'game:state');
+    blackSocket.emit('game:move', { gameId: created.gameId, from: 'e7', to: 'e5' });
+    expect((await move2).moves.at(-1)?.san).toBe('e5');
+
+    const move3 = waitForEvent<OnlineGameState>(blackSocket, 'game:state');
+    whiteSocket.emit('game:move', { gameId: created.gameId, from: 'g2', to: 'g4' });
+    expect((await move3).moves.at(-1)?.san).toBe('g4');
+
+    const gameOverPromise = waitForEvent<OnlineGameState>(whiteSocket, 'game:over');
+    blackSocket.emit('game:move', { gameId: created.gameId, from: 'd8', to: 'h4' });
+    const overState = await gameOverPromise;
+
+    expect(overState.status).toBe('finished');
+    expect(overState.result).toBe('0-1');
+    expect(overState.terminationReason).toBe('checkmate');
+  });
+});

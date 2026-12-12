@@ -19,6 +19,8 @@
     "react-dom": "^19.0.0",
     "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.7",
+    "socket.io-client": "^4.8.4",
+    "stockfish": "^19.0.2",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

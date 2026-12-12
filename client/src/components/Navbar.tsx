@@ -39,6 +39,13 @@ export function Navbar() {
           >
             {t('nav.playLocal')}
           </Link>
+          <Link
+            to="/play/computer"
+            className="hover:underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('nav.playComputer')}
+          </Link>
 
           <LanguageSwitcher />
           <ThemeToggle />

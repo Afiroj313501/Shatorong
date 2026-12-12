@@ -11,13 +11,20 @@ export function HomePage() {
     <section className="surface-card mx-auto max-w-2xl space-y-6 rounded-xl border p-8 shadow-sm">
       <BrandLogo size="lg" showTagline />
 
-      <div>
+      <div className="flex flex-wrap gap-3">
         <Link
           to="/play/local"
           className="inline-block rounded-md px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           {t('home.playLocalCta')}
+        </Link>
+        <Link
+          to="/play/computer"
+          className="inline-block rounded-md border px-5 py-2.5 text-sm font-medium transition hover:opacity-85"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+        >
+          {t('home.playComputerCta')}
         </Link>
       </div>
 

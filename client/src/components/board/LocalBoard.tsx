@@ -191,16 +191,12 @@ export function LocalBoard() {
   return (
     <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
       <div className="w-full max-w-[520px] space-y-2">
-        <CapturedPieces
-          label={topPlayer === 'w' ? t('board.white') : t('board.black')}
-          capturedPieces={topPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack}
-          capturedColor={topPlayer === 'w' ? 'b' : 'w'}
-          advantage={
-            topPlayer === 'w'
-              ? Math.max(0, captured.materialDiff)
-              : Math.max(0, -captured.materialDiff)
-          }
-        />
+        <div
+          className="flex items-center justify-between rounded-md px-3 py-1.5 text-sm font-medium"
+          style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
+        >
+          <span>{topPlayer === 'w' ? t('board.white') : t('board.black')}</span>
+        </div>
 
         <div className="board-3d-frame">
           <div className="board-3d-inner">
@@ -232,18 +228,12 @@ export function LocalBoard() {
           </div>
         </div>
 
-        <CapturedPieces
-          label={bottomPlayer === 'w' ? t('board.white') : t('board.black')}
-          capturedPieces={
-            bottomPlayer === 'w' ? captured.capturedByWhite : captured.capturedByBlack
-          }
-          capturedColor={bottomPlayer === 'w' ? 'b' : 'w'}
-          advantage={
-            bottomPlayer === 'w'
-              ? Math.max(0, captured.materialDiff)
-              : Math.max(0, -captured.materialDiff)
-          }
-        />
+        <div
+          className="flex items-center justify-between rounded-md px-3 py-1.5 text-sm font-medium"
+          style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
+        >
+          <span>{bottomPlayer === 'w' ? t('board.white') : t('board.black')}</span>
+        </div>
       </div>
 
       <aside className="surface-card w-full max-w-[520px] space-y-4 rounded-xl border p-5 md:w-80">
@@ -296,6 +286,14 @@ export function LocalBoard() {
             </button>
           </div>
         )}
+
+        <CapturedPieces
+          whiteLabel={t('board.white')}
+          blackLabel={t('board.black')}
+          capturedByWhite={captured.capturedByWhite}
+          capturedByBlack={captured.capturedByBlack}
+          materialDiff={captured.materialDiff}
+        />
 
         <MoveList moves={history} viewIndex={viewIndex} onJump={setViewIndex} />
 
