@@ -12,6 +12,21 @@ function waitForEvent<T>(socket: Socket, event: string): Promise<T> {
   });
 }
 
+function waitForState(
+  socket: Socket,
+  predicate: (state: OnlineGameState) => boolean,
+): Promise<OnlineGameState> {
+  return new Promise((resolve) => {
+    const handler = (state: OnlineGameState) => {
+      if (predicate(state)) {
+        socket.off('game:state', handler);
+        resolve(state);
+      }
+    };
+    socket.on('game:state', handler);
+  });
+}
+
 describe('Socket.IO authoritative game server', () => {
   let httpServer: http.Server;
   let baseUrl: string;
@@ -56,7 +71,7 @@ describe('Socket.IO authoritative game server', () => {
     expect(created.status).toBe('waiting');
     expect(created.whiteName).toBe('WhitePlayer');
 
-    const activePromise = waitForEvent<OnlineGameState>(whiteSocket, 'game:state');
+    const activePromise = waitForEvent<OnlineGameState>(blackSocket, 'game:state');
     blackSocket.emit('game:join', { gameId: created.gameId });
     const active = await activePromise;
 
@@ -76,15 +91,15 @@ describe('Socket.IO authoritative game server', () => {
     expect(illegalErr.code).toBe('ILLEGAL_MOVE');
 
     // Play Fool's Mate: 1. f3 e5 2. g4 Qh4#
-    const move1 = waitForEvent<OnlineGameState>(blackSocket, 'game:state');
+    const move1 = waitForState(blackSocket, (s) => s.moves.length === 1);
     whiteSocket.emit('game:move', { gameId: created.gameId, from: 'f2', to: 'f3' });
     expect((await move1).moves.at(-1)?.san).toBe('f3');
 
-    const move2 = waitForEvent<OnlineGameState>(whiteSocket, 'game:state');
+    const move2 = waitForState(whiteSocket, (s) => s.moves.length === 2);
     blackSocket.emit('game:move', { gameId: created.gameId, from: 'e7', to: 'e5' });
     expect((await move2).moves.at(-1)?.san).toBe('e5');
 
-    const move3 = waitForEvent<OnlineGameState>(blackSocket, 'game:state');
+    const move3 = waitForState(blackSocket, (s) => s.moves.length === 3);
     whiteSocket.emit('game:move', { gameId: created.gameId, from: 'g2', to: 'g4' });
     expect((await move3).moves.at(-1)?.san).toBe('g4');
 
