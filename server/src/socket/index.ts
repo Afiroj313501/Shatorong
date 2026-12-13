@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
-import type { GameJoinPayload, OnlineMovePayload } from '@shatoronj/shared';
+import type { GameCreatePayload, GameJoinPayload, OnlineMovePayload } from '@shatoronj/shared';
 import { prisma } from '../db.js';
 import { gameManager, type PlayerIdentity } from '../services/gameManager.js';
 import { verifyAccessToken } from '../utils/tokens.js';
@@ -53,8 +53,8 @@ export function initSocketServer(httpServer: HttpServer) {
   io.on('connection', (socket: Socket) => {
     const data = socket.data as SocketData;
 
-    socket.on('game:create', () => {
-      const state = gameManager.createRoom(data.player);
+    socket.on('game:create', (payload?: GameCreatePayload) => {
+      const state = gameManager.createRoom(data.player, payload?.timeControl);
       void socket.join(roomName(state.gameId));
       data.joinedGames.add(state.gameId);
       socket.emit('game:created', state);
@@ -121,6 +121,21 @@ export function initSocketServer(httpServer: HttpServer) {
         }
       }
     });
+  });
+
+  const clockTimer = setInterval(() => {
+    const { clocks, timedOut } = gameManager.tickClocks();
+    for (const clock of clocks) {
+      io.to(roomName(clock.gameId)).emit('game:clock', clock);
+    }
+    for (const state of timedOut) {
+      io.to(roomName(state.gameId)).emit('game:state', state);
+      io.to(roomName(state.gameId)).emit('game:over', state);
+    }
+  }, 1000);
+
+  io.engine.on('close', () => {
+    clearInterval(clockTimer);
   });
 
   return io;

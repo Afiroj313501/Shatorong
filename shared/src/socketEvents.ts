@@ -12,6 +12,7 @@ export interface OnlineMoveRecord {
   to: string;
   fenAfter: string;
   timeSpentMs: number;
+  clockRemainingMs: number;
 }
 
 export interface OnlineGameState {
@@ -22,11 +23,26 @@ export interface OnlineGameState {
   blackId: string | null;
   whiteName: string;
   blackName: string;
+  timeControl: string;
+  whiteTimeMs: number;
+  blackTimeMs: number;
+  incrementMs: number;
   status: 'waiting' | 'active' | 'finished';
   result: '1-0' | '0-1' | '1/2-1/2' | null;
   terminationReason: string | null;
   moves: OnlineMoveRecord[];
   viewerCount: number;
+}
+
+export interface GameCreatePayload {
+  timeControl?: string;
+}
+
+export interface GameClockPayload {
+  gameId: string;
+  whiteTimeMs: number;
+  blackTimeMs: number;
+  turn: 'w' | 'b';
 }
 
 export interface GameJoinPayload {

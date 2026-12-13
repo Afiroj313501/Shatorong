@@ -1,5 +1,6 @@
 export * from './chessReasons.js';
 export * from './socketEvents.js';
+export * from './timeControls.js';
 
 export const APP_SLUG = 'shatoronj' as const;
 

@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
 import { Chess } from 'chess.js';
-import type { OnlineGameState, OnlineMovePayload, OnlineMoveRecord } from '@shatoronj/shared';
+import {
+  parseTimeControl,
+  type GameClockPayload,
+  type OnlineGameState,
+  type OnlineMovePayload,
+  type OnlineMoveRecord,
+} from '@shatoronj/shared';
 
 interface RoomRecord {
   gameId: string;
@@ -9,6 +15,10 @@ interface RoomRecord {
   blackId: string | null;
   whiteName: string;
   blackName: string;
+  timeControl: string;
+  whiteTimeMs: number;
+  blackTimeMs: number;
+  incrementMs: number;
   status: 'waiting' | 'active' | 'finished';
   result: '1-0' | '0-1' | '1/2-1/2' | null;
   terminationReason: string | null;
@@ -25,7 +35,8 @@ export interface PlayerIdentity {
 export class GameManager {
   private rooms = new Map<string, RoomRecord>();
 
-  createRoom(host: PlayerIdentity): OnlineGameState {
+  createRoom(host: PlayerIdentity, timeControlSpec?: string): OnlineGameState {
+    const tc = parseTimeControl(timeControlSpec);
     const gameId = crypto.randomUUID();
     const room: RoomRecord = {
       gameId,
@@ -34,6 +45,10 @@ export class GameManager {
       blackId: null,
       whiteName: host.name,
       blackName: 'Waiting...',
+      timeControl: tc.id,
+      whiteTimeMs: tc.baseMs,
+      blackTimeMs: tc.baseMs,
+      incrementMs: tc.incrementMs,
       status: 'waiting',
       result: null,
       terminationReason: null,
@@ -118,7 +133,23 @@ export class GameManager {
     }
 
     const now = Date.now();
-    const timeSpentMs = Math.max(0, now - room.lastMoveAt);
+    const timeSpentMs = room.moves.length >= 1 ? Math.max(0, now - room.lastMoveAt) : 0;
+
+    if (room.moves.length >= 1) {
+      if (turn === 'w') {
+        room.whiteTimeMs = Math.max(0, room.whiteTimeMs - timeSpentMs);
+        if (room.whiteTimeMs === 0) {
+          this.flagPlayer(room, 'w');
+          return { ok: false, error: 'Time expired', code: 'TIME_EXPIRED' };
+        }
+      } else {
+        room.blackTimeMs = Math.max(0, room.blackTimeMs - timeSpentMs);
+        if (room.blackTimeMs === 0) {
+          this.flagPlayer(room, 'b');
+          return { ok: false, error: 'Time expired', code: 'TIME_EXPIRED' };
+        }
+      }
+    }
 
     try {
       const move = room.chess.move({
@@ -130,6 +161,13 @@ export class GameManager {
         return { ok: false, error: 'Illegal move', code: 'ILLEGAL_MOVE' };
       }
 
+      if (turn === 'w') {
+        room.whiteTimeMs += room.incrementMs;
+      } else {
+        room.blackTimeMs += room.incrementMs;
+      }
+
+      const clockRemainingMs = turn === 'w' ? room.whiteTimeMs : room.blackTimeMs;
       room.lastMoveAt = now;
       room.moves.push({
         ply: room.moves.length + 1,
@@ -138,6 +176,7 @@ export class GameManager {
         to: move.to,
         fenAfter: room.chess.fen(),
         timeSpentMs,
+        clockRemainingMs,
       });
 
       this.evaluateGameEnd(room);
@@ -145,6 +184,42 @@ export class GameManager {
     } catch {
       return { ok: false, error: 'Illegal move', code: 'ILLEGAL_MOVE' };
     }
+  }
+
+  tickClocks(now = Date.now()): { clocks: GameClockPayload[]; timedOut: OnlineGameState[] } {
+    const clocks: GameClockPayload[] = [];
+    const timedOut: OnlineGameState[] = [];
+
+    for (const room of this.rooms.values()) {
+      if (room.status !== 'active' || room.moves.length < 1) continue;
+
+      const elapsed = Math.max(0, now - room.lastMoveAt);
+      const turn = room.chess.turn();
+      const whiteTimeMs = turn === 'w' ? Math.max(0, room.whiteTimeMs - elapsed) : room.whiteTimeMs;
+      const blackTimeMs = turn === 'b' ? Math.max(0, room.blackTimeMs - elapsed) : room.blackTimeMs;
+
+      if ((turn === 'w' && whiteTimeMs === 0) || (turn === 'b' && blackTimeMs === 0)) {
+        room.whiteTimeMs = whiteTimeMs;
+        room.blackTimeMs = blackTimeMs;
+        this.flagPlayer(room, turn);
+        timedOut.push(this.toState(room));
+      } else {
+        clocks.push({
+          gameId: room.gameId,
+          whiteTimeMs,
+          blackTimeMs,
+          turn,
+        });
+      }
+    }
+
+    return { clocks, timedOut };
+  }
+
+  private flagPlayer(room: RoomRecord, flaggedColor: 'w' | 'b') {
+    room.status = 'finished';
+    room.terminationReason = 'timeout';
+    room.result = flaggedColor === 'w' ? '0-1' : '1-0';
   }
 
   getState(gameId: string): OnlineGameState | null {
@@ -206,6 +281,10 @@ export class GameManager {
       blackId: room.blackId,
       whiteName: room.whiteName,
       blackName: room.blackName,
+      timeControl: room.timeControl,
+      whiteTimeMs: room.whiteTimeMs,
+      blackTimeMs: room.blackTimeMs,
+      incrementMs: room.incrementMs,
       status: room.status,
       result: room.result,
       terminationReason: room.terminationReason,
