@@ -22,10 +22,15 @@ interface RoomRecord {
   status: 'waiting' | 'active' | 'finished';
   result: '1-0' | '0-1' | '1/2-1/2' | null;
   terminationReason: string | null;
+  drawOfferBy: 'w' | 'b' | null;
+  disconnectedPlayer: 'w' | 'b' | null;
+  disconnectTimer: ReturnType<typeof setTimeout> | null;
   moves: OnlineMoveRecord[];
   spectators: Set<string>;
   lastMoveAt: number;
 }
+
+const RECONNECT_WINDOW_MS = 60_000;
 
 export interface PlayerIdentity {
   id: string;
@@ -52,6 +57,9 @@ export class GameManager {
       status: 'waiting',
       result: null,
       terminationReason: null,
+      drawOfferBy: null,
+      disconnectedPlayer: null,
+      disconnectTimer: null,
       moves: [],
       spectators: new Set(),
       lastMoveAt: Date.now(),
@@ -72,10 +80,16 @@ export class GameManager {
     }
 
     if (room.whiteId === player.id) {
+      if (room.disconnectedPlayer === 'w') {
+        this.clearDisconnect(room);
+      }
       return { ok: true, state: this.toState(room), role: 'w' };
     }
 
     if (room.blackId === player.id) {
+      if (room.disconnectedPlayer === 'b') {
+        this.clearDisconnect(room);
+      }
       return { ok: true, state: this.toState(room), role: 'b' };
     }
 
@@ -169,6 +183,7 @@ export class GameManager {
 
       const clockRemainingMs = turn === 'w' ? room.whiteTimeMs : room.blackTimeMs;
       room.lastMoveAt = now;
+      room.drawOfferBy = null;
       room.moves.push({
         ply: room.moves.length + 1,
         san: move.san,
@@ -220,6 +235,106 @@ export class GameManager {
     room.status = 'finished';
     room.terminationReason = 'timeout';
     room.result = flaggedColor === 'w' ? '0-1' : '1-0';
+  }
+
+  resign(
+    gameId: string,
+    playerId: string,
+  ): { ok: true; state: OnlineGameState } | { ok: false; error: string } {
+    const room = this.rooms.get(gameId);
+    if (!room || room.status !== 'active') {
+      return { ok: false, error: 'Game is not active' };
+    }
+    if (playerId !== room.whiteId && playerId !== room.blackId) {
+      return { ok: false, error: 'Not a player in this game' };
+    }
+
+    this.clearDisconnect(room);
+    room.status = 'finished';
+    room.terminationReason = 'resign';
+    room.result = playerId === room.whiteId ? '0-1' : '1-0';
+    return { ok: true, state: this.toState(room) };
+  }
+
+  offerDraw(
+    gameId: string,
+    playerId: string,
+  ): { ok: true; state: OnlineGameState } | { ok: false; error: string } {
+    const room = this.rooms.get(gameId);
+    if (!room || room.status !== 'active') {
+      return { ok: false, error: 'Game is not active' };
+    }
+    if (playerId === room.whiteId) {
+      room.drawOfferBy = 'w';
+    } else if (playerId === room.blackId) {
+      room.drawOfferBy = 'b';
+    } else {
+      return { ok: false, error: 'Not a player in this game' };
+    }
+    return { ok: true, state: this.toState(room) };
+  }
+
+  respondDraw(
+    gameId: string,
+    playerId: string,
+    accept: boolean,
+  ): { ok: true; state: OnlineGameState } | { ok: false; error: string } {
+    const room = this.rooms.get(gameId);
+    if (!room || room.status !== 'active' || !room.drawOfferBy) {
+      return { ok: false, error: 'No active draw offer' };
+    }
+
+    const responderColor = playerId === room.whiteId ? 'w' : playerId === room.blackId ? 'b' : null;
+    if (!responderColor || responderColor === room.drawOfferBy) {
+      return { ok: false, error: 'Cannot respond to this draw offer' };
+    }
+
+    if (accept) {
+      this.clearDisconnect(room);
+      room.status = 'finished';
+      room.result = '1/2-1/2';
+      room.terminationReason = 'agreement';
+      room.drawOfferBy = null;
+    } else {
+      room.drawOfferBy = null;
+    }
+    return { ok: true, state: this.toState(room) };
+  }
+
+  handlePlayerDisconnect(
+    gameId: string,
+    playerId: string,
+    onForfeit: (state: OnlineGameState) => void,
+    windowMs = RECONNECT_WINDOW_MS,
+  ): OnlineGameState | null {
+    const room = this.rooms.get(gameId);
+    if (!room || room.status !== 'active') return null;
+
+    const color = playerId === room.whiteId ? 'w' : playerId === room.blackId ? 'b' : null;
+    if (!color) return null;
+
+    this.clearDisconnect(room);
+    room.disconnectedPlayer = color;
+    room.disconnectTimer = setTimeout(() => {
+      if (room.status === 'active' && room.disconnectedPlayer === color) {
+        room.status = 'finished';
+        room.terminationReason = 'abandonment';
+        room.result = color === 'w' ? '0-1' : '1-0';
+        room.disconnectedPlayer = null;
+        room.disconnectTimer = null;
+        onForfeit(this.toState(room));
+      }
+    }, windowMs);
+
+    return this.toState(room);
+  }
+
+  private clearDisconnect(room: RoomRecord) {
+    if (room.disconnectTimer) {
+      clearTimeout(room.disconnectTimer);
+      room.disconnectTimer = null;
+    }
+    room.disconnectedPlayer = null;
   }
 
   getState(gameId: string): OnlineGameState | null {
@@ -288,6 +403,8 @@ export class GameManager {
       status: room.status,
       result: room.result,
       terminationReason: room.terminationReason,
+      drawOfferBy: room.drawOfferBy,
+      disconnectedPlayer: room.disconnectedPlayer,
       moves: room.moves,
       viewerCount: room.spectators.size,
     };

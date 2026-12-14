@@ -30,8 +30,15 @@ export interface OnlineGameState {
   status: 'waiting' | 'active' | 'finished';
   result: '1-0' | '0-1' | '1/2-1/2' | null;
   terminationReason: string | null;
+  drawOfferBy: 'w' | 'b' | null;
+  disconnectedPlayer: 'w' | 'b' | null;
   moves: OnlineMoveRecord[];
   viewerCount: number;
+}
+
+export interface DrawResponsePayload {
+  gameId: string;
+  accept: boolean;
 }
 
 export interface GameCreatePayload {

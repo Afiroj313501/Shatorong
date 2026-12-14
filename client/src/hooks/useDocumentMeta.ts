@@ -15,6 +15,7 @@ export function useDocumentMeta() {
     let pageKey = 'home';
     if (pathname.startsWith('/play/local')) pageKey = 'playLocal';
     else if (pathname.startsWith('/play/computer')) pageKey = 'playComputer';
+    else if (pathname.startsWith('/play/online')) pageKey = 'playOnline';
     else if (pathname.startsWith('/login')) pageKey = 'login';
     else if (pathname.startsWith('/register')) pageKey = 'register';
     else if (pathname.startsWith('/account')) pageKey = 'account';

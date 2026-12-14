@@ -1,6 +1,11 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
-import type { GameCreatePayload, GameJoinPayload, OnlineMovePayload } from '@shatoronj/shared';
+import type {
+  DrawResponsePayload,
+  GameCreatePayload,
+  GameJoinPayload,
+  OnlineMovePayload,
+} from '@shatoronj/shared';
 import { prisma } from '../db.js';
 import { gameManager, type PlayerIdentity } from '../services/gameManager.js';
 import { verifyAccessToken } from '../utils/tokens.js';
@@ -113,11 +118,57 @@ export function initSocketServer(httpServer: HttpServer) {
       }
     });
 
+    socket.on('game:resign', (payload: GameJoinPayload) => {
+      if (!payload?.gameId) return;
+      const result = gameManager.resign(payload.gameId, data.player.id);
+      if (!result.ok) {
+        socket.emit('game:error', { message: result.error, code: 'RESIGN_FAILED' });
+        return;
+      }
+      io.to(roomName(payload.gameId)).emit('game:state', result.state);
+      io.to(roomName(payload.gameId)).emit('game:over', result.state);
+    });
+
+    socket.on('game:draw-offer', (payload: GameJoinPayload) => {
+      if (!payload?.gameId) return;
+      const result = gameManager.offerDraw(payload.gameId, data.player.id);
+      if (!result.ok) {
+        socket.emit('game:error', { message: result.error, code: 'DRAW_OFFER_FAILED' });
+        return;
+      }
+      io.to(roomName(payload.gameId)).emit('game:state', result.state);
+    });
+
+    socket.on('game:draw-response', (payload: DrawResponsePayload) => {
+      if (!payload?.gameId) return;
+      const result = gameManager.respondDraw(payload.gameId, data.player.id, payload.accept);
+      if (!result.ok) {
+        socket.emit('game:error', { message: result.error, code: 'DRAW_RESPONSE_FAILED' });
+        return;
+      }
+      io.to(roomName(payload.gameId)).emit('game:state', result.state);
+      if (result.state.status === 'finished') {
+        io.to(roomName(payload.gameId)).emit('game:over', result.state);
+      }
+    });
+
     socket.on('disconnect', () => {
       for (const gameId of data.joinedGames) {
         const updated = gameManager.removeSpectator(gameId, data.player.id);
         if (updated) {
           io.to(roomName(gameId)).emit('game:state', updated);
+        }
+
+        const disconnectedState = gameManager.handlePlayerDisconnect(
+          gameId,
+          data.player.id,
+          (forfeitedState) => {
+            io.to(roomName(gameId)).emit('game:state', forfeitedState);
+            io.to(roomName(gameId)).emit('game:over', forfeitedState);
+          },
+        );
+        if (disconnectedState) {
+          io.to(roomName(gameId)).emit('game:state', disconnectedState);
         }
       }
     });

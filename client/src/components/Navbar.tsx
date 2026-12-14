@@ -46,6 +46,13 @@ export function Navbar() {
           >
             {t('nav.playComputer')}
           </Link>
+          <Link
+            to="/play/online"
+            className="hover:underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('nav.playOnline')}
+          </Link>
 
           <LanguageSwitcher />
           <ThemeToggle />

@@ -111,4 +111,33 @@ describe('Socket.IO authoritative game server', () => {
     expect(overState.result).toBe('0-1');
     expect(overState.terminationReason).toBe('checkmate');
   });
+
+  it('supports resign and draw offers', async () => {
+    const createdPromise = waitForEvent<OnlineGameState>(whiteSocket, 'game:created');
+    whiteSocket.emit('game:create', { timeControl: '3+2' });
+    const created = await createdPromise;
+
+    const activePromise = waitForState(
+      blackSocket,
+      (s) => s.gameId === created.gameId && s.status === 'active',
+    );
+    blackSocket.emit('game:join', { gameId: created.gameId });
+    await activePromise;
+
+    // White offers draw, Black declines
+    const offerPromise = waitForState(blackSocket, (s) => s.drawOfferBy === 'w');
+    whiteSocket.emit('game:draw-offer', { gameId: created.gameId });
+    expect((await offerPromise).drawOfferBy).toBe('w');
+
+    const declinePromise = waitForState(whiteSocket, (s) => s.drawOfferBy === null);
+    blackSocket.emit('game:draw-response', { gameId: created.gameId, accept: false });
+    expect((await declinePromise).drawOfferBy).toBeNull();
+
+    // Black resigns
+    const resignOver = waitForEvent<OnlineGameState>(whiteSocket, 'game:over');
+    blackSocket.emit('game:resign', { gameId: created.gameId });
+    const resigned = await resignOver;
+    expect(resigned.result).toBe('1-0');
+    expect(resigned.terminationReason).toBe('resign');
+  });
 });

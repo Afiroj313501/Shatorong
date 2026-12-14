@@ -16,6 +16,7 @@
       "home": "Home",
       "playLocal": "Play Local",
       "playComputer": "Play vs Computer",
+      "playOnline": "Play Online",
       "login": "Log in",
       "register": "Register",
       "account": "Account",
@@ -33,6 +34,7 @@
     "home": "Home",
     "playLocal": "Play Local",
     "playComputer": "Vs Computer",
+    "playOnline": "Play Online",
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
@@ -42,6 +44,7 @@
   "home": {
     "playLocalCta": "Play Local Two-Player",
     "playComputerCta": "Play vs Computer",
+    "playOnlineCta": "Play Online",
     "signedInAs": "Signed in as {{username}} ({{email}}).",
     "viewAccount": "View Account",
     "guestNotice": "Playing in Guest mode (casual play only). Create an account to save ratings and progress.",
@@ -157,5 +160,21 @@
       "random": "Random",
       "b": "Black"
     }
+  },
+  "online": {
+    "title": "Play Online",
+    "connected": "Connected to game server",
+    "connecting": "Connecting...",
+    "timeControlLabel": "Time Control",
+    "createInvite": "Create Invite Game",
+    "waitingOpponent": "Share this invite link with your opponent:",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "opponentDisconnected": "Opponent disconnected (60s window to reconnect).",
+    "drawOffered": "Your opponent offered a draw.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "offerDraw": "Offer Draw",
+    "resign": "Resign"
   }
 }

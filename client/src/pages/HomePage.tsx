@@ -26,6 +26,13 @@ export function HomePage() {
         >
           {t('home.playComputerCta')}
         </Link>
+        <Link
+          to="/play/online"
+          className="inline-block rounded-md border px-5 py-2.5 text-sm font-medium transition hover:opacity-85"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+        >
+          {t('home.playOnlineCta')}
+        </Link>
       </div>
 
       {user ? (
