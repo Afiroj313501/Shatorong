@@ -10,8 +10,10 @@ import {
   type GameErrorPayload,
   type IllegalMoveReasonCode,
   type OnlineGameState,
+  type QueueStatusPayload,
 } from '@shatoronj/shared';
 import { useSocket } from '../../hooks/useSocket';
+import { useAuthStore } from '../../store/useAuthStore';
 import { computeCapturedPieces, type MoveRecord } from '../../utils/chessHelpers';
 import { explainIllegalMove } from '../../utils/illegalMoveExplainer';
 import { CapturedPieces } from './CapturedPieces';
@@ -31,9 +33,12 @@ function formatClock(ms: number): string {
 export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const { socket, connected, playerId } = useSocket();
 
   const [selectedTc, setSelectedTc] = useState('5+0');
+  const [rated, setRated] = useState(false);
+  const [inQueue, setInQueue] = useState(false);
   const [gameState, setGameState] = useState<OnlineGameState | null>(null);
   const [clocks, setClocks] = useState<{ w: number; b: number }>({ w: 300_000, b: 300_000 });
   const [viewIndex, setViewIndex] = useState<number>(0);
@@ -70,10 +75,15 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
       setServerError(err.message);
     };
 
+    const onQueueStatus = (status: QueueStatusPayload) => {
+      setInQueue(status.inQueue);
+    };
+
     socket.on('game:created', onCreated);
     socket.on('game:state', onState);
     socket.on('game:clock', onClock);
     socket.on('game:error', onError);
+    socket.on('queue:status', onQueueStatus);
 
     if (initialGameId) {
       socket.emit('game:join', { gameId: initialGameId });
@@ -84,6 +94,7 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
       socket.off('game:state', onState);
       socket.off('game:clock', onClock);
       socket.off('game:error', onError);
+      socket.off('queue:status', onQueueStatus);
     };
   }, [initialGameId, navigate, socket]);
 
@@ -222,14 +233,63 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={!connected}
-          onClick={() => socket?.emit('game:create', { timeControl: selectedTc })}
-          className="w-full rounded-md bg-emerald-800 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
-        >
-          {t('online.createInvite')}
-        </button>
+        {user && (
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium">{t('online.modeLabel')}</span>
+            <div className="inline-flex rounded-md border border-stone-300 p-0.5">
+              <button
+                type="button"
+                onClick={() => setRated(false)}
+                className={`rounded px-2.5 py-1 font-medium ${
+                  !rated ? 'bg-emerald-800 text-white' : ''
+                }`}
+              >
+                {t('online.casual')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRated(true)}
+                className={`rounded px-2.5 py-1 font-medium ${
+                  rated ? 'bg-emerald-800 text-white' : ''
+                }`}
+              >
+                {t('online.rated')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {inQueue ? (
+          <div className="space-y-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-center text-xs text-emerald-950">
+            <p className="font-medium">{t('online.searching', { tc: selectedTc })}</p>
+            <button
+              type="button"
+              onClick={() => socket?.emit('queue:leave')}
+              className="rounded-md border border-stone-300 bg-white px-4 py-1.5 font-medium text-stone-800 hover:bg-stone-100"
+            >
+              {t('online.cancelSearch')}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={!connected}
+              onClick={() => socket?.emit('queue:join', { timeControl: selectedTc, rated })}
+              className="w-full rounded-md bg-emerald-800 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
+            >
+              {t('online.quickMatch')}
+            </button>
+            <button
+              type="button"
+              disabled={!connected}
+              onClick={() => socket?.emit('game:create', { timeControl: selectedTc })}
+              className="w-full rounded-md border border-stone-300 py-2.5 text-sm font-medium hover:bg-stone-100 disabled:opacity-50"
+            >
+              {t('online.createInvite')}
+            </button>
+          </div>
+        )}
       </section>
     );
   }

@@ -175,6 +175,12 @@
     "accept": "Accept",
     "decline": "Decline",
     "offerDraw": "Offer Draw",
-    "resign": "Resign"
+    "resign": "Resign",
+    "quickMatch": "Quick Match",
+    "searching": "Searching for {{tc}} opponent...",
+    "cancelSearch": "Cancel Search",
+    "modeLabel": "Game Type",
+    "rated": "Rated",
+    "casual": "Casual"
   }
 }

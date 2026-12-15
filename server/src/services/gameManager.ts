@@ -68,6 +68,38 @@ export class GameManager {
     return this.toState(room);
   }
 
+  createMatchedRoom(
+    white: PlayerIdentity,
+    black: PlayerIdentity,
+    timeControlSpec?: string,
+  ): OnlineGameState {
+    const tc = parseTimeControl(timeControlSpec);
+    const gameId = crypto.randomUUID();
+    const room: RoomRecord = {
+      gameId,
+      chess: new Chess(),
+      whiteId: white.id,
+      blackId: black.id,
+      whiteName: white.name,
+      blackName: black.name,
+      timeControl: tc.id,
+      whiteTimeMs: tc.baseMs,
+      blackTimeMs: tc.baseMs,
+      incrementMs: tc.incrementMs,
+      status: 'active',
+      result: null,
+      terminationReason: null,
+      drawOfferBy: null,
+      disconnectedPlayer: null,
+      disconnectTimer: null,
+      moves: [],
+      spectators: new Set(),
+      lastMoveAt: Date.now(),
+    };
+    this.rooms.set(gameId, room);
+    return this.toState(room);
+  }
+
   joinRoom(
     gameId: string,
     player: PlayerIdentity,

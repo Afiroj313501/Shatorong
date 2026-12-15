@@ -41,6 +41,17 @@ export interface DrawResponsePayload {
   accept: boolean;
 }
 
+export interface QueueJoinPayload {
+  timeControl: string;
+  rated?: boolean;
+}
+
+export interface QueueStatusPayload {
+  inQueue: boolean;
+  timeControl?: string;
+  rated?: boolean;
+}
+
 export interface GameCreatePayload {
   timeControl?: string;
 }

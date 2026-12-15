@@ -1,13 +1,16 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
-import type {
-  DrawResponsePayload,
-  GameCreatePayload,
-  GameJoinPayload,
-  OnlineMovePayload,
+import {
+  parseTimeControl,
+  type DrawResponsePayload,
+  type GameCreatePayload,
+  type GameJoinPayload,
+  type OnlineMovePayload,
+  type QueueJoinPayload,
 } from '@shatoronj/shared';
 import { prisma } from '../db.js';
 import { gameManager, type PlayerIdentity } from '../services/gameManager.js';
+import { matchmakingQueue } from '../services/matchmakingQueue.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 
 interface SocketData {
@@ -55,8 +58,70 @@ export function initSocketServer(httpServer: HttpServer) {
     next();
   });
 
+  const flushMatches = () => {
+    const matches = matchmakingQueue.findMatches();
+    for (const m of matches) {
+      const state = gameManager.createMatchedRoom(
+        { id: m.white.playerId, name: m.white.playerName },
+        { id: m.black.playerId, name: m.black.playerName },
+        m.timeControl,
+      );
+      const wSock = io.sockets.sockets.get(m.white.socketId);
+      const bSock = io.sockets.sockets.get(m.black.socketId);
+      if (wSock) {
+        void wSock.join(roomName(state.gameId));
+        (wSock.data as SocketData).joinedGames.add(state.gameId);
+        wSock.emit('queue:status', { inQueue: false });
+        wSock.emit('game:created', state);
+      }
+      if (bSock) {
+        void bSock.join(roomName(state.gameId));
+        (bSock.data as SocketData).joinedGames.add(state.gameId);
+        bSock.emit('queue:status', { inQueue: false });
+        bSock.emit('game:created', state);
+      }
+      io.to(roomName(state.gameId)).emit('game:state', state);
+    }
+  };
+
   io.on('connection', (socket: Socket) => {
     const data = socket.data as SocketData;
+
+    socket.on('queue:join', async (payload: QueueJoinPayload) => {
+      const tc = parseTimeControl(payload?.timeControl);
+      const isGuest = data.player.id.startsWith('guest:');
+      const rated = !isGuest && Boolean(payload?.rated);
+
+      let rating = 1200;
+      if (!isGuest) {
+        try {
+          const row = await prisma.rating.findUnique({
+            where: { userId_category: { userId: data.player.id, category: tc.category } },
+            select: { rating: true },
+          });
+          if (row) rating = row.rating;
+        } catch {
+          // Fallback to 1200 if DB unavailable
+        }
+      }
+
+      matchmakingQueue.enqueue({
+        playerId: data.player.id,
+        playerName: data.player.name,
+        socketId: socket.id,
+        timeControl: tc.id,
+        rated,
+        rating,
+        joinedAt: Date.now(),
+      });
+      socket.emit('queue:status', { inQueue: true, timeControl: tc.id, rated });
+      flushMatches();
+    });
+
+    socket.on('queue:leave', () => {
+      matchmakingQueue.removeByPlayer(data.player.id);
+      socket.emit('queue:status', { inQueue: false });
+    });
 
     socket.on('game:create', (payload?: GameCreatePayload) => {
       const state = gameManager.createRoom(data.player, payload?.timeControl);
@@ -153,6 +218,7 @@ export function initSocketServer(httpServer: HttpServer) {
     });
 
     socket.on('disconnect', () => {
+      matchmakingQueue.removeBySocket(socket.id);
       for (const gameId of data.joinedGames) {
         const updated = gameManager.removeSpectator(gameId, data.player.id);
         if (updated) {
@@ -185,8 +251,11 @@ export function initSocketServer(httpServer: HttpServer) {
     }
   }, 1000);
 
+  const matchTimer = setInterval(flushMatches, 2000);
+
   io.engine.on('close', () => {
     clearInterval(clockTimer);
+    clearInterval(matchTimer);
   });
 
   return io;
