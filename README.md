@@ -99,14 +99,14 @@ The application will be available at:
 
 ## Environment Variables
 
-| Variable | Description | Default |
-| --- | --- | --- |
-| `PORT` | Backend HTTP server port | `4000` |
-| `NODE_ENV` | Runtime environment | `development` |
-| `CLIENT_URL` | Allowed client origin for HTTP and Socket.IO CORS | `http://localhost:5173` |
-| `DATABASE_URL` | PostgreSQL connection string | Docker Compose development URL |
-| `JWT_ACCESS_SECRET` | Secret used to sign short-lived access tokens | Development fallback |
-| `JWT_REFRESH_SECRET` | Secret used to sign refresh tokens | Development fallback |
+| Variable             | Description                                       | Default                        |
+| -------------------- | ------------------------------------------------- | ------------------------------ |
+| `PORT`               | Backend HTTP server port                          | `4000`                         |
+| `NODE_ENV`           | Runtime environment                               | `development`                  |
+| `CLIENT_URL`         | Allowed client origin for HTTP and Socket.IO CORS | `http://localhost:5173`        |
+| `DATABASE_URL`       | PostgreSQL connection string                      | Docker Compose development URL |
+| `JWT_ACCESS_SECRET`  | Secret used to sign short-lived access tokens     | Development fallback           |
+| `JWT_REFRESH_SECRET` | Secret used to sign refresh tokens                | Development fallback           |
 
 Use strong, unique JWT secrets in production.
 
@@ -114,22 +114,22 @@ Use strong, unique JWT secrets in production.
 
 Run all workspaces:
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the client and server in development mode |
-| `npm run build` | Build the shared package, server, and client |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format the repository with Prettier |
-| `npm run format:check` | Check repository formatting |
+| Command                | Description                                     |
+| ---------------------- | ----------------------------------------------- |
+| `npm run dev`          | Start the client and server in development mode |
+| `npm run build`        | Build the shared package, server, and client    |
+| `npm run lint`         | Run ESLint                                      |
+| `npm run format`       | Format the repository with Prettier             |
+| `npm run format:check` | Check repository formatting                     |
 
 Database commands:
 
-| Command | Description |
-| --- | --- |
-| `npm --workspace=server run db:generate` | Generate the Prisma client |
-| `npm --workspace=server run db:migrate` | Create and apply a development migration |
-| `npm --workspace=server run db:deploy` | Apply migrations in a deployed environment |
-| `npm --workspace=server run db:studio` | Open Prisma Studio |
+| Command                                  | Description                                |
+| ---------------------------------------- | ------------------------------------------ |
+| `npm --workspace=server run db:generate` | Generate the Prisma client                 |
+| `npm --workspace=server run db:migrate`  | Create and apply a development migration   |
+| `npm --workspace=server run db:deploy`   | Apply migrations in a deployed environment |
+| `npm --workspace=server run db:studio`   | Open Prisma Studio                         |
 
 Tests:
 

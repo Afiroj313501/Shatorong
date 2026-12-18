@@ -16,6 +16,7 @@ interface RoomRecord {
   whiteName: string;
   blackName: string;
   timeControl: string;
+  rated: boolean;
   whiteTimeMs: number;
   blackTimeMs: number;
   incrementMs: number;
@@ -51,6 +52,7 @@ export class GameManager {
       whiteName: host.name,
       blackName: 'Waiting...',
       timeControl: tc.id,
+      rated: false,
       whiteTimeMs: tc.baseMs,
       blackTimeMs: tc.baseMs,
       incrementMs: tc.incrementMs,
@@ -72,6 +74,7 @@ export class GameManager {
     white: PlayerIdentity,
     black: PlayerIdentity,
     timeControlSpec?: string,
+    rated = false,
   ): OnlineGameState {
     const tc = parseTimeControl(timeControlSpec);
     const gameId = crypto.randomUUID();
@@ -83,6 +86,7 @@ export class GameManager {
       whiteName: white.name,
       blackName: black.name,
       timeControl: tc.id,
+      rated,
       whiteTimeMs: tc.baseMs,
       blackTimeMs: tc.baseMs,
       incrementMs: tc.incrementMs,
@@ -372,6 +376,14 @@ export class GameManager {
   getState(gameId: string): OnlineGameState | null {
     const room = this.rooms.get(gameId);
     return room ? this.toState(room) : null;
+  }
+
+  isRated(gameId: string): boolean {
+    return this.rooms.get(gameId)?.rated ?? false;
+  }
+
+  getPgn(gameId: string): string | undefined {
+    return this.rooms.get(gameId)?.chess.pgn();
   }
 
   private evaluateGameEnd(room: RoomRecord) {

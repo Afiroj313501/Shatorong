@@ -10,6 +10,7 @@ import {
 } from '@shatoronj/shared';
 import { prisma } from '../db.js';
 import { gameManager, type PlayerIdentity } from '../services/gameManager.js';
+import { persistFinishedGame } from '../services/gamePersistence.js';
 import { matchmakingQueue } from '../services/matchmakingQueue.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 
@@ -65,6 +66,7 @@ export function initSocketServer(httpServer: HttpServer) {
         { id: m.white.playerId, name: m.white.playerName },
         { id: m.black.playerId, name: m.black.playerName },
         m.timeControl,
+        m.rated,
       );
       const wSock = io.sockets.sockets.get(m.white.socketId);
       const bSock = io.sockets.sockets.get(m.black.socketId);
@@ -180,6 +182,11 @@ export function initSocketServer(httpServer: HttpServer) {
       io.to(roomName(payload.gameId)).emit('game:state', result.state);
       if (result.state.status === 'finished') {
         io.to(roomName(payload.gameId)).emit('game:over', result.state);
+        void persistFinishedGame(
+          result.state,
+          gameManager.isRated(payload.gameId),
+          gameManager.getPgn(payload.gameId),
+        );
       }
     });
 
@@ -192,6 +199,11 @@ export function initSocketServer(httpServer: HttpServer) {
       }
       io.to(roomName(payload.gameId)).emit('game:state', result.state);
       io.to(roomName(payload.gameId)).emit('game:over', result.state);
+      void persistFinishedGame(
+        result.state,
+        gameManager.isRated(payload.gameId),
+        gameManager.getPgn(payload.gameId),
+      );
     });
 
     socket.on('game:draw-offer', (payload: GameJoinPayload) => {
@@ -214,6 +226,11 @@ export function initSocketServer(httpServer: HttpServer) {
       io.to(roomName(payload.gameId)).emit('game:state', result.state);
       if (result.state.status === 'finished') {
         io.to(roomName(payload.gameId)).emit('game:over', result.state);
+        void persistFinishedGame(
+          result.state,
+          gameManager.isRated(payload.gameId),
+          gameManager.getPgn(payload.gameId),
+        );
       }
     });
 
@@ -231,6 +248,11 @@ export function initSocketServer(httpServer: HttpServer) {
           (forfeitedState) => {
             io.to(roomName(gameId)).emit('game:state', forfeitedState);
             io.to(roomName(gameId)).emit('game:over', forfeitedState);
+            void persistFinishedGame(
+              forfeitedState,
+              gameManager.isRated(gameId),
+              gameManager.getPgn(gameId),
+            );
           },
         );
         if (disconnectedState) {
@@ -248,6 +270,11 @@ export function initSocketServer(httpServer: HttpServer) {
     for (const state of timedOut) {
       io.to(roomName(state.gameId)).emit('game:state', state);
       io.to(roomName(state.gameId)).emit('game:over', state);
+      void persistFinishedGame(
+        state,
+        gameManager.isRated(state.gameId),
+        gameManager.getPgn(state.gameId),
+      );
     }
   }, 1000);
 
