@@ -7,10 +7,12 @@ import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { AccountPage } from './pages/AccountPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlayComputerPage } from './pages/PlayComputerPage';
 import { PlayLocalPage } from './pages/PlayLocalPage';
 import { PlayOnlinePage } from './pages/PlayOnlinePage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { useAuthStore } from './store/useAuthStore';
@@ -31,6 +33,9 @@ function AppShell() {
           <Route path="/play/computer" element={<PlayComputerPage />} />
           <Route path="/play/online" element={<PlayOnlinePage />} />
           <Route path="/play/online/:gameId" element={<PlayOnlinePage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

@@ -53,6 +53,13 @@ export function Navbar() {
           >
             {t('nav.playOnline')}
           </Link>
+          <Link
+            to="/leaderboard"
+            className="hover:underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('nav.leaderboard')}
+          </Link>
 
           <LanguageSwitcher />
           <ThemeToggle />
@@ -60,7 +67,7 @@ export function Navbar() {
           {user ? (
             <>
               <Link
-                to="/account"
+                to={`/profile/${user.id}`}
                 className="font-medium hover:underline"
                 style={{ color: 'var(--brand-primary)' }}
               >

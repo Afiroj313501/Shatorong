@@ -17,6 +17,8 @@
       "playLocal": "লোকাল খেলা",
       "playComputer": "কম্পিউটারের সাথে খেলুন",
       "playOnline": "অনলাইনে খেলুন",
+      "leaderboard": "লিডারবোর্ড",
+      "profile": "প্রোফাইল",
       "login": "লগ ইন",
       "register": "নিবন্ধন",
       "account": "অ্যাকাউন্ট",
@@ -35,6 +37,7 @@
     "playLocal": "লোকাল খেলুন",
     "playComputer": "কম্পিউটার",
     "playOnline": "অনলাইন",
+    "leaderboard": "লিডারবোর্ড",
     "login": "লগ ইন",
     "register": "নিবন্ধন",
     "logout": "লগ আউট",
@@ -182,5 +185,25 @@
     "modeLabel": "খেলার ধরন",
     "rated": "রেটেড",
     "casual": "ক্যাজুয়াল"
+  },
+  "profile": {
+    "notFound": "খেলোয়াড়ের প্রোফাইল পাওয়া যায়নি।",
+    "signInPrompt": "আপনার প্রোফাইল দেখতে লগ ইন করুন।",
+    "memberSince": "সদস্য হয়েছেন: {{date}}",
+    "uploadAvatar": "ছবি আপলোড করুন",
+    "avatarTooLarge": "ছবির আকার ১৫০ KB-এর কম হতে হবে।",
+    "ratingsTitle": "রেটিং",
+    "ratingGraph": "রেটিং চিত্র",
+    "statsTitle": "সাম্প্রতিক পরিসংখ্যান",
+    "wins": "জয়",
+    "draws": "ড্র",
+    "losses": "হার",
+    "recentGames": "সাম্প্রতিক খেলা",
+    "noGamesYet": "এখনো কোনো খেলা শেষ হয়নি।"
+  },
+  "leaderboard": {
+    "title": "লিডারবোর্ড",
+    "rating": "রেটিং",
+    "empty": "এই বিভাগে এখনো কোনো রেটেড খেলোয়াড় নেই।"
   }
 }

@@ -17,6 +17,8 @@
       "playLocal": "Play Local",
       "playComputer": "Play vs Computer",
       "playOnline": "Play Online",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
       "login": "Log in",
       "register": "Register",
       "account": "Account",
@@ -35,6 +37,7 @@
     "playLocal": "Play Local",
     "playComputer": "Vs Computer",
     "playOnline": "Play Online",
+    "leaderboard": "Leaderboard",
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
@@ -182,5 +185,25 @@
     "modeLabel": "Game Type",
     "rated": "Rated",
     "casual": "Casual"
+  },
+  "profile": {
+    "notFound": "Player profile not found.",
+    "signInPrompt": "Sign in to view your profile.",
+    "memberSince": "Member since {{date}}",
+    "uploadAvatar": "Upload Avatar",
+    "avatarTooLarge": "Avatar image must be under 150 KB.",
+    "ratingsTitle": "Ratings",
+    "ratingGraph": "Rating Overview",
+    "statsTitle": "Recent Stats",
+    "wins": "Wins",
+    "draws": "Draws",
+    "losses": "Losses",
+    "recentGames": "Recent Games",
+    "noGamesYet": "No completed games yet."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "rating": "Rating",
+    "empty": "No rated players in this category yet."
   }
 }
