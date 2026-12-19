@@ -17,7 +17,9 @@
       "playLocal": "Play Local",
       "playComputer": "Play vs Computer",
       "playOnline": "Play Online",
+      "spectate": "Spectate",
       "leaderboard": "Leaderboard",
+      "friends": "Friends",
       "profile": "Profile",
       "login": "Log in",
       "register": "Register",
@@ -38,6 +40,7 @@
     "playComputer": "Vs Computer",
     "playOnline": "Play Online",
     "leaderboard": "Leaderboard",
+    "friends": "Friends",
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
@@ -184,7 +187,28 @@
     "cancelSearch": "Cancel Search",
     "modeLabel": "Game Type",
     "rated": "Rated",
-    "casual": "Casual"
+    "casual": "Casual",
+    "spectatingTitle": "Spectating",
+    "viewers": "{{count}} watching"
+  },
+  "chat": {
+    "title": "Game Chat",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "mutedNotice": "Chat is muted.",
+    "empty": "No messages yet.",
+    "placeholder": "Say hello...",
+    "send": "Send"
+  },
+  "friends": {
+    "title": "Friends",
+    "addPlaceholder": "Enter username to add...",
+    "addButton": "Add Friend",
+    "requestSent": "Friend request sent!",
+    "incoming": "Incoming Requests",
+    "listTitle": "Your Friends",
+    "empty": "No friends yet. Add someone by username!",
+    "challenge": "Challenge"
   },
   "profile": {
     "notFound": "Player profile not found.",

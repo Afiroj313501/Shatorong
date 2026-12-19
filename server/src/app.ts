@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import type { HealthResponse } from '@shatoronj/shared';
 import { prisma } from './db.js';
 import { authRouter } from './routes/auth.js';
+import { friendsRouter } from './routes/friends.js';
 import { leaderboardRouter } from './routes/leaderboard.js';
 import { usersRouter } from './routes/users.js';
 
@@ -21,6 +22,7 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use('/api/auth', authRouter);
+  app.use('/api/friends', friendsRouter);
   app.use('/api/users', usersRouter);
   app.use('/api/leaderboard', leaderboardRouter);
 

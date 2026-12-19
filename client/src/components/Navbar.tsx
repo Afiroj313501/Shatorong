@@ -60,6 +60,15 @@ export function Navbar() {
           >
             {t('nav.leaderboard')}
           </Link>
+          {user && (
+            <Link
+              to="/friends"
+              className="hover:underline"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {t('nav.friends')}
+            </Link>
+          )}
 
           <LanguageSwitcher />
           <ThemeToggle />

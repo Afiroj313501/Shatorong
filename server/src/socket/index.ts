@@ -1,7 +1,10 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
 import {
+  filterProfanity,
   parseTimeControl,
+  type ChatMessageEvent,
+  type ChatSendPayload,
   type DrawResponsePayload,
   type GameCreatePayload,
   type GameJoinPayload,
@@ -190,6 +193,22 @@ export function initSocketServer(httpServer: HttpServer) {
       }
     });
 
+    socket.on('game:chat', (payload: ChatSendPayload) => {
+      if (!payload?.gameId || typeof payload.body !== 'string') return;
+      const trimmed = payload.body.trim().slice(0, 300);
+      if (!trimmed) return;
+
+      const filtered = filterProfanity(trimmed);
+      const event: ChatMessageEvent = {
+        gameId: payload.gameId,
+        senderId: data.player.id,
+        senderName: data.player.name,
+        body: filtered,
+        createdAt: new Date().toISOString(),
+      };
+      io.to(roomName(payload.gameId)).emit('game:chat', event);
+    });
+
     socket.on('game:resign', (payload: GameJoinPayload) => {
       if (!payload?.gameId) return;
       const result = gameManager.resign(payload.gameId, data.player.id);
@@ -232,6 +251,22 @@ export function initSocketServer(httpServer: HttpServer) {
           gameManager.getPgn(payload.gameId),
         );
       }
+    });
+
+    socket.on('game:chat', (payload: ChatSendPayload) => {
+      if (!payload?.gameId || typeof payload.body !== 'string') return;
+      const trimmed = payload.body.trim().slice(0, 300);
+      if (!trimmed) return;
+
+      const filtered = filterProfanity(trimmed);
+      const event: ChatMessageEvent = {
+        gameId: payload.gameId,
+        senderId: data.player.id,
+        senderName: data.player.name,
+        body: filtered,
+        createdAt: new Date().toISOString(),
+      };
+      io.to(roomName(payload.gameId)).emit('game:chat', event);
     });
 
     socket.on('disconnect', () => {

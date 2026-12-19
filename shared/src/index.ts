@@ -1,4 +1,5 @@
 export * from './chessReasons.js';
+export * from './profanity.js';
 export * from './socketEvents.js';
 export * from './timeControls.js';
 

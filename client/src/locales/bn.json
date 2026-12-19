@@ -17,7 +17,9 @@
       "playLocal": "লোকাল খেলা",
       "playComputer": "কম্পিউটারের সাথে খেলুন",
       "playOnline": "অনলাইনে খেলুন",
+      "spectate": "খেলা দেখুন",
       "leaderboard": "লিডারবোর্ড",
+      "friends": "বন্ধুরা",
       "profile": "প্রোফাইল",
       "login": "লগ ইন",
       "register": "নিবন্ধন",
@@ -38,6 +40,7 @@
     "playComputer": "কম্পিউটার",
     "playOnline": "অনলাইন",
     "leaderboard": "লিডারবোর্ড",
+    "friends": "বন্ধুরা",
     "login": "লগ ইন",
     "register": "নিবন্ধন",
     "logout": "লগ আউট",
@@ -184,7 +187,28 @@
     "cancelSearch": "খোঁজা বাতিল করুন",
     "modeLabel": "খেলার ধরন",
     "rated": "রেটেড",
-    "casual": "ক্যাজুয়াল"
+    "casual": "ক্যাজুয়াল",
+    "spectatingTitle": "খেলা দেখা হচ্ছে",
+    "viewers": "{{count}} জন দেখছেন"
+  },
+  "chat": {
+    "title": "খেলার চ্যাট",
+    "mute": "মিউট",
+    "unmute": "আনমিউট",
+    "mutedNotice": "চ্যাট মিউট করা আছে।",
+    "empty": "এখনো কোনো বার্তা নেই।",
+    "placeholder": "বার্তা লিখুন...",
+    "send": "পাঠান"
+  },
+  "friends": {
+    "title": "বন্ধুরা",
+    "addPlaceholder": "বন্ধু যোগ করতে ইউজারনেম লিখুন...",
+    "addButton": "বন্ধু যোগ করুন",
+    "requestSent": "বন্ধুত্বের অনুরোধ পাঠানো হয়েছে!",
+    "incoming": "আগত অনুরোধ",
+    "listTitle": "আপনার বন্ধুরা",
+    "empty": "এখনো কোনো বন্ধু নেই। ইউজারনেম দিয়ে যোগ করুন!",
+    "challenge": "চ্যালেঞ্জ করুন"
   },
   "profile": {
     "notFound": "খেলোয়াড়ের প্রোফাইল পাওয়া যায়নি।",

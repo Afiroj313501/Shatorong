@@ -6,6 +6,7 @@ import { Chessboard } from 'react-chessboard';
 import {
   TIME_CONTROL_PRESETS,
   getIllegalMoveTranslationKey,
+  type ChatMessageEvent,
   type GameClockPayload,
   type GameErrorPayload,
   type IllegalMoveReasonCode,
@@ -17,6 +18,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { computeCapturedPieces, type MoveRecord } from '../../utils/chessHelpers';
 import { explainIllegalMove } from '../../utils/illegalMoveExplainer';
 import { CapturedPieces } from './CapturedPieces';
+import { GameChat } from './GameChat';
 import { MoveList } from './MoveList';
 import { pieces3d } from './pieces3d';
 import { PromotionModal, type PromotionPiece } from './PromotionModal';
@@ -30,7 +32,13 @@ function formatClock(ms: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
+export function OnlineBoard({
+  initialGameId,
+  spectateOnly = false,
+}: {
+  initialGameId?: string;
+  spectateOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -41,6 +49,7 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
   const [inQueue, setInQueue] = useState(false);
   const [gameState, setGameState] = useState<OnlineGameState | null>(null);
   const [clocks, setClocks] = useState<{ w: number; b: number }>({ w: 300_000, b: 300_000 });
+  const [chatMessages, setChatMessages] = useState<ChatMessageEvent[]>([]);
   const [viewIndex, setViewIndex] = useState<number>(0);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(
@@ -79,14 +88,19 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
       setInQueue(status.inQueue);
     };
 
+    const onChat = (msg: ChatMessageEvent) => {
+      setChatMessages((prev) => [...prev.slice(-99), msg]);
+    };
+
     socket.on('game:created', onCreated);
     socket.on('game:state', onState);
     socket.on('game:clock', onClock);
     socket.on('game:error', onError);
     socket.on('queue:status', onQueueStatus);
+    socket.on('game:chat', onChat);
 
     if (initialGameId) {
-      socket.emit('game:join', { gameId: initialGameId });
+      socket.emit(spectateOnly ? 'spectator:join' : 'game:join', { gameId: initialGameId });
     }
 
     return () => {
@@ -95,8 +109,9 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
       socket.off('game:clock', onClock);
       socket.off('game:error', onError);
       socket.off('queue:status', onQueueStatus);
+      socket.off('game:chat', onChat);
     };
-  }, [initialGameId, navigate, socket]);
+  }, [initialGameId, navigate, socket, spectateOnly]);
 
   const myColor: 'w' | 'b' | null =
     gameState?.whiteId === playerId ? 'w' : gameState?.blackId === playerId ? 'b' : null;
@@ -125,6 +140,7 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
   const captured = useMemo(() => computeCapturedPieces(displayedFen), [displayedFen]);
 
   const isMyTurn =
+    !spectateOnly &&
     Boolean(gameState) &&
     gameState?.status === 'active' &&
     myColor !== null &&
@@ -370,10 +386,17 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
 
       <aside className="surface-card w-full max-w-[520px] space-y-4 rounded-xl border p-5 md:w-80">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t('online.title')}</h2>
-          <span className="rounded bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-800">
-            {gameState.timeControl}
-          </span>
+          <h2 className="text-lg font-semibold">
+            {spectateOnly ? t('online.spectatingTitle') : t('online.title')}
+          </h2>
+          <div className="flex items-center gap-1.5">
+            <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900">
+              {t('online.viewers', { count: gameState.viewerCount })}
+            </span>
+            <span className="rounded bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-800">
+              {gameState.timeControl}
+            </span>
+          </div>
         </div>
 
         {gameState.status === 'waiting' && (
@@ -459,7 +482,7 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
 
         <MoveList moves={moves} viewIndex={viewIndex} onJump={setViewIndex} />
 
-        {gameState.status === 'active' && myColor !== null && (
+        {gameState.status === 'active' && myColor !== null && !spectateOnly && (
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -478,6 +501,11 @@ export function OnlineBoard({ initialGameId }: { initialGameId?: string }) {
             </button>
           </div>
         )}
+
+        <GameChat
+          messages={chatMessages}
+          onSend={(body) => socket?.emit('game:chat', { gameId: gameState.gameId, body })}
+        />
       </aside>
 
       {pendingPromotion && (

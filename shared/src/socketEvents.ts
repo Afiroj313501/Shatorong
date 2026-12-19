@@ -52,6 +52,19 @@ export interface QueueStatusPayload {
   rated?: boolean;
 }
 
+export interface ChatSendPayload {
+  gameId: string;
+  body: string;
+}
+
+export interface ChatMessageEvent {
+  gameId: string;
+  senderId: string;
+  senderName: string;
+  body: string;
+  createdAt: string;
+}
+
 export interface GameCreatePayload {
   timeControl?: string;
 }

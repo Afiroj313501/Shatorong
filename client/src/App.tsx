@@ -6,6 +6,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { AccountPage } from './pages/AccountPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { FriendsPage } from './pages/FriendsPage';
 import { HomePage } from './pages/HomePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -15,6 +16,7 @@ import { PlayOnlinePage } from './pages/PlayOnlinePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { SpectatePage } from './pages/SpectatePage';
 import { useAuthStore } from './store/useAuthStore';
 
 function AppShell() {
@@ -33,7 +35,16 @@ function AppShell() {
           <Route path="/play/computer" element={<PlayComputerPage />} />
           <Route path="/play/online" element={<PlayOnlinePage />} />
           <Route path="/play/online/:gameId" element={<PlayOnlinePage />} />
+          <Route path="/spectate/:gameId" element={<SpectatePage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/friends"
+            element={
+              <ProtectedRoute>
+                <FriendsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
