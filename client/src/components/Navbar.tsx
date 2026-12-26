@@ -60,6 +60,13 @@ export function Navbar() {
           >
             {t('nav.leaderboard')}
           </Link>
+          <Link
+            to="/analysis"
+            className="hover:underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('nav.analysis')}
+          </Link>
           {user && (
             <Link
               to="/friends"

@@ -24,6 +24,17 @@ export interface ParsedUciMove {
   promotion?: 'q' | 'r' | 'b' | 'n';
 }
 
+export interface PositionEval {
+  fen: string;
+  /** Centipawn score from White's perspective, or null if forced mate. */
+  cp: number | null;
+  /** Mate in N moves from White's perspective (positive = White mates). */
+  mate: number | null;
+  bestMove: ParsedUciMove | null;
+  pv: string[];
+  depth: number;
+}
+
 export function parseUciMove(uci: string): ParsedUciMove | null {
   const trimmed = uci.trim();
   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(trimmed)) {
@@ -35,11 +46,56 @@ export function parseUciMove(uci: string): ParsedUciMove | null {
   return promo ? { from, to, promotion: promo } : { from, to };
 }
 
+/** Parses a Stockfish UCI `info` line and normalizes scores to White's perspective. */
+export function parseInfoLine(
+  line: string,
+  turn: 'w' | 'b',
+): { cp: number | null; mate: number | null; depth: number; pv: string[] } | null {
+  if (!line.startsWith('info ')) return null;
+  const depthMatch = /\bdepth\s+(\d+)/.exec(line);
+  const scoreMatch = /\bscore\s+(cp|mate)\s+(-?\d+)/.exec(line);
+  if (!scoreMatch) return null;
+
+  const sign = turn === 'w' ? 1 : -1;
+  const kind = scoreMatch[1];
+  const rawValue = Number(scoreMatch[2]) * sign;
+  const depth = depthMatch ? Number(depthMatch[1]) : 0;
+  const pvMatch = /\bpv\s+(.+)$/.exec(line);
+  const pv = pvMatch ? pvMatch[1].trim().split(/\s+/) : [];
+
+  if (kind === 'mate') {
+    return { cp: null, mate: rawValue, depth, pv };
+  }
+  return { cp: rawValue, mate: null, depth, pv };
+}
+
+/** Maps a White-perspective evaluation to a [0, 100] bar percentage (50 = equal). */
+export function evalToWhitePercentage(cp: number | null, mate: number | null): number {
+  if (mate !== null) {
+    if (mate > 0) return 100;
+    if (mate < 0) return 0;
+    return 50;
+  }
+  if (cp === null) return 50;
+  const clamped = Math.max(-1500, Math.min(1500, cp));
+  return Math.round((50 + 50 * (2 / (1 + Math.exp(-0.004 * clamped)) - 1)) * 10) / 10;
+}
+
+export function formatEval(cp: number | null, mate: number | null): string {
+  if (mate !== null) {
+    return mate > 0 ? `M${mate}` : `-M${Math.abs(mate)}`;
+  }
+  if (cp === null) return '0.0';
+  const pawns = Math.round(cp / 10) / 10;
+  return `${pawns >= 0 ? '+' : ''}${pawns.toFixed(1)}`;
+}
+
 export class StockfishEngine {
   private worker: Worker;
   private readyPromise: Promise<void>;
   private pendingResolve: ((move: ParsedUciMove | null) => void) | null = null;
   private pendingReject: ((err: Error) => void) | null = null;
+  private onInfo: ((line: string) => void) | null = null;
 
   constructor() {
     this.worker = new Worker('/stockfish/stockfish-19-lite-single.js');
@@ -54,12 +110,15 @@ export class StockfishEngine {
         if (line === 'uciok') {
           clearTimeout(timeout);
           resolve();
+        } else if (line.startsWith('info ')) {
+          this.onInfo?.(line);
         } else if (line.startsWith('bestmove ')) {
           const token = line.split(/\s+/)[1] ?? '';
           const parsed = token === '(none)' ? null : parseUciMove(token);
           const res = this.pendingResolve;
           this.pendingResolve = null;
           this.pendingReject = null;
+          this.onInfo = null;
           res?.(parsed);
         }
       };
@@ -70,6 +129,7 @@ export class StockfishEngine {
         const rej = this.pendingReject;
         this.pendingResolve = null;
         this.pendingReject = null;
+        this.onInfo = null;
         const error = new Error(err.message || 'Stockfish worker error');
         rej?.(error);
         reject(error);
@@ -86,6 +146,7 @@ export class StockfishEngine {
     return new Promise<ParsedUciMove | null>((resolve, reject) => {
       this.pendingResolve = resolve;
       this.pendingReject = reject;
+      this.onInfo = null;
       this.worker.postMessage('stop');
       this.worker.postMessage(`setoption name Skill Level value ${cfg.skillLevel}`);
       this.worker.postMessage(`position fen ${fen}`);
@@ -93,9 +154,49 @@ export class StockfishEngine {
     });
   }
 
+  async analyzePosition(fen: string, depth = 12, moveTimeMs = 500): Promise<PositionEval> {
+    await this.readyPromise;
+    const turn: 'w' | 'b' = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+    let best: { cp: number | null; mate: number | null; depth: number; pv: string[] } = {
+      cp: 0,
+      mate: null,
+      depth: 0,
+      pv: [],
+    };
+
+    const bestMove = await new Promise<ParsedUciMove | null>((resolve, reject) => {
+      this.pendingResolve = resolve;
+      this.pendingReject = reject;
+      this.onInfo = (line) => {
+        const parsed = parseInfoLine(line, turn);
+        if (parsed && parsed.depth >= best.depth) {
+          best = parsed;
+        }
+      };
+      this.worker.postMessage('stop');
+      this.worker.postMessage('setoption name Skill Level value 20');
+      this.worker.postMessage(`position fen ${fen}`);
+      this.worker.postMessage(`go depth ${depth} movetime ${moveTimeMs}`);
+    });
+
+    return {
+      fen,
+      cp: best.cp,
+      mate: best.mate,
+      bestMove,
+      pv: best.pv,
+      depth: best.depth,
+    };
+  }
+
+  stop() {
+    this.worker.postMessage('stop');
+  }
+
   terminate() {
     this.pendingResolve = null;
     this.pendingReject = null;
+    this.onInfo = null;
     this.worker.terminate();
   }
 }

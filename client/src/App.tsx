@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { AccountPage } from './pages/AccountPage';
+import { AnalysisPage } from './pages/AnalysisPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { HomePage } from './pages/HomePage';
@@ -36,6 +37,7 @@ function AppShell() {
           <Route path="/play/online" element={<PlayOnlinePage />} />
           <Route path="/play/online/:gameId" element={<PlayOnlinePage />} />
           <Route path="/spectate/:gameId" element={<SpectatePage />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route
             path="/friends"

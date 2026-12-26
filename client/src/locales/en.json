@@ -18,6 +18,7 @@
       "playComputer": "Play vs Computer",
       "playOnline": "Play Online",
       "spectate": "Spectate",
+      "analysis": "Analysis",
       "leaderboard": "Leaderboard",
       "friends": "Friends",
       "profile": "Profile",
@@ -39,6 +40,7 @@
     "playLocal": "Play Local",
     "playComputer": "Vs Computer",
     "playOnline": "Play Online",
+    "analysis": "Analysis",
     "leaderboard": "Leaderboard",
     "friends": "Friends",
     "login": "Log in",
@@ -229,5 +231,16 @@
     "title": "Leaderboard",
     "rating": "Rating",
     "empty": "No rated players in this category yet."
+  },
+  "analysis": {
+    "title": "Post-Game Analysis",
+    "runButton": "Analyze Game",
+    "stopButton": "Stop ({{progress}}%)",
+    "evalBarLabel": "Evaluation: {{score}}",
+    "evalGraphTitle": "Evaluation Graph",
+    "loadPgnLabel": "Game Moves (PGN)",
+    "loadButton": "Load Game",
+    "invalidPgn": "Could not parse the provided PGN.",
+    "engineError": "Stockfish analysis failed."
   }
 }

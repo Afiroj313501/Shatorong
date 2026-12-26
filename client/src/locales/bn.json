@@ -18,6 +18,7 @@
       "playComputer": "কম্পিউটারের সাথে খেলুন",
       "playOnline": "অনলাইনে খেলুন",
       "spectate": "খেলা দেখুন",
+      "analysis": "বিশ্লেষণ",
       "leaderboard": "লিডারবোর্ড",
       "friends": "বন্ধুরা",
       "profile": "প্রোফাইল",
@@ -39,6 +40,7 @@
     "playLocal": "লোকাল খেলুন",
     "playComputer": "কম্পিউটার",
     "playOnline": "অনলাইন",
+    "analysis": "বিশ্লেষণ",
     "leaderboard": "লিডারবোর্ড",
     "friends": "বন্ধুরা",
     "login": "লগ ইন",
@@ -229,5 +231,16 @@
     "title": "লিডারবোর্ড",
     "rating": "রেটিং",
     "empty": "এই বিভাগে এখনো কোনো রেটেড খেলোয়াড় নেই।"
+  },
+  "analysis": {
+    "title": "খেলার বিশ্লেষণ",
+    "runButton": "খেলা বিশ্লেষণ করুন",
+    "stopButton": "থামান ({{progress}}%)",
+    "evalBarLabel": "মূল্যায়ন: {{score}}",
+    "evalGraphTitle": "মূল্যায়ন গ্রাফ",
+    "loadPgnLabel": "খেলার চাল (PGN)",
+    "loadButton": "খেলা লোড করুন",
+    "invalidPgn": "প্রদত্ত PGN পড়া যায়নি।",
+    "engineError": "স্টকফিশ বিশ্লেষণ ব্যর্থ হয়েছে।"
   }
 }
